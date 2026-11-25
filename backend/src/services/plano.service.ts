@@ -1,84 +1,54 @@
-import { pool } from "../database/connection"
-import { CriarPlano, Plano } from "../types/planos"
+import { planoRepository } from "../repositories/plano.repository"
+import { Plano, CriarPlano } from "../types/planos"
 
 class PlanoService {
-        async getAll(): Promise<Plano[]> {
-            try {
-                const res = await pool.query<Plano>(`SELECT * FROM planos`)
+    async getAll(): Promise<Plano[]> {
+        return planoRepository.getAll()
+    }
 
-                return res.rows
-            }
-            catch (error) {
-                console.error('Erro ao visualizar planos', error)
-                throw error
-            }
+    async getById(id: string): Promise<Plano> {
+        const plano = await planoRepository.getById(id)
+        if (!plano) {
+            throw new Error("Plano não encontrado")
         }
-        async create(dados: CriarPlano): Promise<Plano> {
-            try {
-                const res = await pool.query<Plano>(`INSERT INTO planos(nome, quantidade_cortes, preco, ativo) VALUES ($1, $2, $3, $4) RETURNING *`, [dados.nome, dados.quantidade_cortes, dados.preco, dados.ativo ?? true])
+        return plano
+    }
 
-                return res.rows[0]
-            }
-            catch (error) {
-                console.error('Erro ao criar plano', error)
-                throw error
-            }
+    async create(dados: CriarPlano): Promise<Plano> {
+        return planoRepository.create(dados)
+    }
+
+    async update(id: string, dados: Partial<CriarPlano>): Promise<Plano> {
+        const plano = await planoRepository.update(id, dados)
+        if (!plano) {
+            throw new Error("Plano não encontrado")
         }
+        return plano
+    }
 
-        async getById(id: string): Promise<Plano[]> {
-            try {
-
-                const res = await pool.query<Plano>("SELECT * FROM planos WHERE id = $1", [id]);
-
-                return res.rows;
-
-            } catch (error) {
-                console.error("Erro ao buscar planos:", error);
-                throw error;
-            }
+    async delete(id: string): Promise<Plano> {
+        const plano = await planoRepository.delete(id)
+        if (!plano) {
+            throw new Error("Plano não encontrado")
         }
+        return plano
+    }
 
-        async inativar(id: string): Promise<Plano> {
-            try {
-                const res = await pool.query<Plano>(`
-                    UPDATE planos
-                    SET ativo = false
-                    WHERE id = $1 RETURNING *
-                    `, [id])
-
-                const resultado = res.rows[0]
-
-                console.log(`Plano inativado`)
-
-                return resultado
-            }
-
-            catch (error) {
-                console.error('Erro ao inativar plano:', error)
-                throw error
-            }
+    async ativar(id: string): Promise<Plano> {
+        const plano = await planoRepository.ativar(id)
+        if (!plano) {
+            throw new Error("Plano não encontrado")
         }
+        return plano
+    }
 
-        async ativar(id: string): Promise<Plano> {
-            try {
-                const res = await pool.query<Plano>(`
-                    UPDATE planos
-                    SET ativo = true
-                    WHERE id = $1 RETURNING *
-                    `, [id])
-
-                const resultado = res.rows[0]
-
-                console.log(`Plano ativado`)
-
-                return resultado
-            }
-
-            catch (error) {
-                console.error('Erro ao ativar plano:', error)
-                throw error
-            }
+    async inativar(id: string): Promise<Plano> {
+        const plano = await planoRepository.inativar(id)
+        if (!plano) {
+            throw new Error("Plano não encontrado")
         }
+        return plano
+    }
 }
 
-export const planoService = new PlanoService
+export const planoService = new PlanoService()

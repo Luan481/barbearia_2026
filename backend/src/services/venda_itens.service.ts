@@ -1,23 +1,37 @@
-import { pool } from "../database/connection"
+import { vendaItemRepository } from "../repositories/venda_itens.repository"
 import { VendaItem, CriarVendaItem } from "../types/venda_itens"
 
 class VendaItemService {
     async getAll(): Promise<VendaItem[]> {
-        const res = await pool.query<VendaItem>("SELECT * FROM venda_itens")
-        return res.rows
+        return vendaItemRepository.getAll()
     }
 
-    async getById(id: string): Promise<VendaItem[]> {
-        const res = await pool.query<VendaItem>("SELECT * FROM venda_itens WHERE id = $1", [id])
-        return res.rows
+    async getById(id: string): Promise<VendaItem> {
+        const item = await vendaItemRepository.getById(id)
+        if (!item) {
+            throw new Error("Item de venda não encontrado")
+        }
+        return item
     }
 
     async create(dados: CriarVendaItem): Promise<VendaItem> {
-        const res = await pool.query<VendaItem>(
-            "INSERT INTO venda_itens (venda_id, produto_id, quantidade, preco) VALUES ($1, $2, $3, $4) RETURNING *",
-            [dados.venda_id, dados.produto_id, dados.quantidade, dados.preco]
-        )
-        return res.rows[0]
+        return vendaItemRepository.create(dados)
+    }
+
+    async update(id: string, dados: Partial<CriarVendaItem>): Promise<VendaItem> {
+        const item = await vendaItemRepository.update(id, dados)
+        if (!item) {
+            throw new Error("Item de venda não encontrado")
+        }
+        return item
+    }
+
+    async delete(id: string): Promise<VendaItem> {
+        const item = await vendaItemRepository.delete(id)
+        if (!item) {
+            throw new Error("Item de venda não encontrado")
+        }
+        return item
     }
 }
 

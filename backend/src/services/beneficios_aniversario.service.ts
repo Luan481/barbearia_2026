@@ -1,35 +1,37 @@
-import { pool } from "../database/connection"
+import { beneficioAniversarioRepository } from "../repositories/beneficios_aniversario.repository"
 import { BeneficioAniversario, CriarBeneficioAniversario, AtualizarBeneficioAniversario } from "../types/beneficios_aniversario"
 
 class BeneficioAniversarioService {
     async getAll(): Promise<BeneficioAniversario[]> {
-        const res = await pool.query<BeneficioAniversario>("SELECT * FROM beneficios_aniversario")
-        return res.rows
+        return beneficioAniversarioRepository.getAll()
     }
 
-    async getById(id: string): Promise<BeneficioAniversario[]> {
-        const res = await pool.query<BeneficioAniversario>("SELECT * FROM beneficios_aniversario WHERE id = $1", [id])
-        return res.rows
+    async getById(id: string): Promise<BeneficioAniversario> {
+        const beneficio = await beneficioAniversarioRepository.getById(id)
+        if (!beneficio) {
+            throw new Error("Benefício não encontrado")
+        }
+        return beneficio
     }
 
     async create(dados: CriarBeneficioAniversario): Promise<BeneficioAniversario> {
-        const res = await pool.query<BeneficioAniversario>(
-            "INSERT INTO beneficios_aniversario (cliente_id, ano, utilizado) VALUES ($1, $2, $3) RETURNING *",
-            [dados.cliente_id, dados.ano, dados.utilizado ?? false]
-        )
-        return res.rows[0]
+        return beneficioAniversarioRepository.create(dados)
     }
 
-    async update(id: string, dados: AtualizarBeneficioAniversario): Promise<BeneficioAniversario | undefined> {
-        const campos = (["utilizado"] as const).filter(campo => dados[campo] !== undefined)
-        if (!campos.length) throw new Error("Nenhum campo para atualizar")
-        const valores: unknown[] = campos.map(campo => dados[campo])
-        valores.push(id)
-        const res = await pool.query<BeneficioAniversario>(
-            `UPDATE beneficios_aniversario SET ${campos.map((campo, index) => `${campo} = $${index + 1}`).join(", ")} WHERE id = $${valores.length} RETURNING *`,
-            valores
-        )
-        return res.rows[0]
+    async update(id: string, dados: AtualizarBeneficioAniversario): Promise<BeneficioAniversario> {
+        const beneficio = await beneficioAniversarioRepository.update(id, dados)
+        if (!beneficio) {
+            throw new Error("Benefício não encontrado")
+        }
+        return beneficio
+    }
+
+    async delete(id: string): Promise<BeneficioAniversario> {
+        const beneficio = await beneficioAniversarioRepository.delete(id)
+        if (!beneficio) {
+            throw new Error("Benefício não encontrado")
+        }
+        return beneficio
     }
 }
 

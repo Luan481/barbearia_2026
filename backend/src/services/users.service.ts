@@ -1,104 +1,68 @@
-import { pool } from "../database/connection.js";
+import { usersRepository } from "../repositories/users.repository"
+import { CriarUser, User } from "../types/usuarios"
 import bcrypt from "bcrypt"
-import { CriarUser, User } from "../types/usuarios.js"
+import "dotenv/config"
 
-const saltRounds = Number(process.env.BCRYPT_SALTS)
+const saltRounds = Number(process.env.BCRYPT_SALTS) || 10
 
 class UserService {
-    async create(dados: CriarUser): Promise<User> {
-
-        if (!saltRounds) {
-            throw new Error('Configuração bcrypt mal feita')
-        }
-
-        const senhaHash = await bcrypt.hash(dados.senha, saltRounds);
-
-
-        try {
-            const res = await pool.query<User>(
-                `INSERT INTO usuarios (nome, email, senha, telefone, data_nascimento, tipo, ativo)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7)
-                 RETURNING *`,
-                [dados.nome, dados.email, senhaHash, dados.telefone ?? null, dados.data_nascimento ?? dados.nascimento ?? null, dados.tipo ?? "CLIENTE", dados.ativo ?? true]
-            );
-
-            const cliente = res.rows[0];
-
-            return cliente
-
-        } catch (error) {
-            console.error("Erro ao criar usuario:", error);
-            throw error;
-        }
-    }
-
-
     async getAll(): Promise<User[]> {
-        try {
-
-            const res = await pool.query<User>("SELECT * FROM usuarios");
-
-            return res.rows;
-
-        } catch (error) {
-            console.error("Erro ao buscar usuarios:", error);
-            throw error;
-        }
+        return usersRepository.getAll()
     }
 
-    async getById(id: string): Promise<User[]> {
-        try {
-
-            const res = await pool.query<User>("SELECT * FROM usuarios WHERE id = $1", [id]);
-
-            return res.rows;
-
-        } catch (error) {
-            console.error("Erro ao buscar usuarios:", error);
-            throw error;
+    async getById(id: string): Promise<User> {
+        const user = await usersRepository.getById(id)
+        if (!user) {
+            throw new Error("Usuário não encontrado")
         }
+        return user
     }
 
-    async inativar(id: string): Promise<User> {
-        try {
-            const res = await pool.query<User>(`
-                UPDATE usuarios
-                SET ativo = false
-                WHERE id = $1 RETURNING *
-                `, [id])
+    async create(dados: CriarUser): Promise<User> {
+        const senhaHash = await bcrypt.hash(dados.senha, saltRounds)
 
-            const resultado = res.rows[0]
+        return usersRepository.create({
+            ...dados,
+            senha: senhaHash,
+        })
+    }
 
-            console.log(`Usuário inativado`)
-
-            return resultado
+    async update(id: string, dados: Partial<CriarUser>): Promise<User> {
+        let updatePayload = { ...dados }
+        if (dados.senha) {
+            updatePayload.senha = await bcrypt.hash(dados.senha, saltRounds)
         }
 
-        catch (error) {
-            console.error('Erro ao inativar usuário:', error)
-            throw error
+        const user = await usersRepository.update(id, updatePayload)
+        if (!user) {
+            throw new Error("Usuário não encontrado")
         }
+        return user
+    }
+
+    async delete(id: string): Promise<User> {
+        const user = await usersRepository.delete(id)
+        if (!user) {
+            throw new Error("Usuário não encontrado")
+        }
+        return user
     }
 
     async ativar(id: string): Promise<User> {
-        try {
-            const res = await pool.query<User>(`
-                UPDATE usuarios
-                SET ativo = true
-                WHERE id = $1 RETURNING *
-                `, [id])
-
-            const resultado = res.rows[0]
-
-            console.log(`Usuário ativado`)
-
-            return resultado
+        const user = await usersRepository.ativar(id)
+        if (!user) {
+            throw new Error("Usuário não encontrado")
         }
+        return user
+    }
 
-        catch (error) {
-            console.error('Erro ao ativar usuário:', error)
-            throw error
+    async inativar(id: string): Promise<User> {
+        const user = await usersRepository.inativar(id)
+        if (!user) {
+            throw new Error("Usuário não encontrado")
         }
+        return user
     }
 }
-export const userService = new UserService
+
+export const userService = new UserService()

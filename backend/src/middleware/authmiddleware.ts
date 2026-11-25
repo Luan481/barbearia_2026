@@ -1,49 +1,48 @@
-import { NextFunction } from "express";
-import { type Request, type Response } from "express";
+import { NextFunction } from "express"
+import { type Request, type Response } from "express"
 import "dotenv/config"
-import jwt from "jsonwebtoken";
+import jwt from "jsonwebtoken"
 
 export interface JwtPayLoad {
-  id_user: string,
-  nome: string,
-  email:string
+    id: string
+    nome: string
+    email?: string
+    tipo?: string
+    id_user?: string
 }
 
 export interface AuthReq extends Request {
-  user?: JwtPayLoad
+    user?: JwtPayLoad
 }
+
 export const ensureAuth = (
-  request: AuthReq,
-  response: Response,
-  next: NextFunction
+    request: AuthReq,
+    response: Response,
+    next: NextFunction
 ) => {
-  const authHeader = request.headers.authorization
+    const authHeader = request.headers.authorization
 
-  if (!authHeader) {
-    return response.status(401).json({message: "Não foi provido autorização"})
-  }
+    if (!authHeader) {
+        return response.status(401).json({ message: "Não foi provido autorização" })
+    }
 
-  const [, token] = authHeader.split(" ")
+    const [, token] = authHeader.split(" ")
 
-  if (!token) {
-    return response.status(401).json({message: "Formato de token invalido"})
-  }
+    if (!token) {
+        return response.status(401).json({ message: "Formato de token invalido" })
+    }
 
-  const JWT_SECRET = process.env.JWT_SECRET
+    const JWT_SECRET = process.env.JWT_SECRET
 
-  if (!JWT_SECRET) {
-    return response.status(500).json({message: "Chave não encontrada"})
+    if (!JWT_SECRET) {
+        return response.status(500).json({ message: "Chave não encontrada" })
+    }
 
-    
-  }
-
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET) as JwtPayLoad
-
-    request.user = decoded
-
-    return next()
-  } catch (error) {
-    return response.status(401).json({message: "JWT invalido ou expirado"})
-  }
+    try {
+        const decoded = jwt.verify(token, JWT_SECRET) as JwtPayLoad
+        request.user = decoded
+        return next()
+    } catch (error) {
+        return response.status(401).json({ message: "JWT invalido ou expirado" })
+    }
 }

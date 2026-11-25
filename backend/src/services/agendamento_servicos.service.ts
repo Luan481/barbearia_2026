@@ -1,23 +1,37 @@
-import { pool } from "../database/connection"
+import { agendamentoServicoRepository } from "../repositories/agendamento_servicos.repository"
 import { AgendamentoServico, CriarAgendamentoServico } from "../types/agendamento_servicos"
 
 class AgendamentoServicoService {
     async getAll(): Promise<AgendamentoServico[]> {
-        const res = await pool.query<AgendamentoServico>("SELECT * FROM agendamento_servicos")
-        return res.rows
+        return agendamentoServicoRepository.getAll()
     }
 
-    async getById(id: string): Promise<AgendamentoServico[]> {
-        const res = await pool.query<AgendamentoServico>("SELECT * FROM agendamento_servicos WHERE id = $1", [id])
-        return res.rows
+    async getById(id: string): Promise<AgendamentoServico> {
+        const item = await agendamentoServicoRepository.getById(id)
+        if (!item) {
+            throw new Error("Item de agendamento não encontrado")
+        }
+        return item
     }
 
     async create(dados: CriarAgendamentoServico): Promise<AgendamentoServico> {
-        const res = await pool.query<AgendamentoServico>(
-            "INSERT INTO agendamento_servicos (agendamento_id, servico_id, preco) VALUES ($1, $2, $3) RETURNING *",
-            [dados.agendamento_id, dados.servico_id, dados.preco]
-        )
-        return res.rows[0]
+        return agendamentoServicoRepository.create(dados)
+    }
+
+    async update(id: string, dados: Partial<CriarAgendamentoServico>): Promise<AgendamentoServico> {
+        const item = await agendamentoServicoRepository.update(id, dados)
+        if (!item) {
+            throw new Error("Item de agendamento não encontrado")
+        }
+        return item
+    }
+
+    async delete(id: string): Promise<AgendamentoServico> {
+        const item = await agendamentoServicoRepository.delete(id)
+        if (!item) {
+            throw new Error("Item de agendamento não encontrado")
+        }
+        return item
     }
 }
 
