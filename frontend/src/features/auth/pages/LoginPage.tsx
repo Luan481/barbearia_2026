@@ -24,7 +24,6 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-4 py-8 bg-[#f5f2ec] text-[#302a25]">
-      {/* Brand Header */}
       <div className="flex items-center gap-2">
         <Flame size={28} className="text-[#ce6a43]" aria-hidden="true" />
         <span className="text-2xl font-black tracking-tight text-[#302a25]">
@@ -35,7 +34,6 @@ export default function LoginPage() {
         </span>
       </div>
 
-      {/* Headings */}
       <div className="text-center mt-10">
         <h1 className="text-3xl font-extrabold text-[#302a25] mb-2 tracking-tight">
           Entrar na sua conta
@@ -45,7 +43,6 @@ export default function LoginPage() {
         </p>
       </div>
 
-      {/* Form Card */}
       <form onSubmit={handleSubmit} className="w-full max-w-sm flex flex-col gap-5">
         <div className="flex flex-col">
           <label
@@ -110,7 +107,6 @@ export default function LoginPage() {
         </button>
       </form>
 
-      {/* Footer Link */}
       <div className="flex items-center gap-1.5 mt-8 text-sm">
         <span className="text-[#6e675f]">Ainda não tem conta?</span>
         <Link

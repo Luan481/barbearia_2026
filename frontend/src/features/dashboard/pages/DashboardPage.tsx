@@ -6,7 +6,6 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-[#f5f2ec] text-[#302a25] flex flex-col">
-      {/* Top Navbar */}
       <header className="border-b border-[#ded8cf] bg-[#f5f2ec]/90 backdrop-blur-md sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -41,9 +40,7 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-10">
-        {/* Welcome Banner */}
         <section className="bg-white rounded-3xl p-8 border border-[#ded8cf] shadow-sm mb-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
@@ -66,7 +63,6 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Quick Action Cards */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-white rounded-2xl p-6 border border-[#ded8cf] hover:border-[#ce6a43] transition-colors shadow-xs">
             <div className="w-12 h-12 rounded-xl bg-[#f5f2ec] flex items-center justify-center text-[#ce6a43] mb-4">
@@ -100,7 +96,6 @@ export default function DashboardPage() {
         </section>
       </main>
 
-      {/* Footer */}
       <footer className="border-t border-[#ded8cf] py-6 text-center text-xs text-[#6e675f]">
         © 2026 Forja Barbearia. Todos os direitos reservados.
       </footer>
