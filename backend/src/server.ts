@@ -21,14 +21,11 @@ export const app = express()
 app.use(cors())
 app.use(express.json())
 
-// Rotas públicas
 app.use("/auth", authRoutes)
 app.use("/users", usersRouter)
 
-// Middleware de autenticação para as rotas protegidas
 app.use(ensureAuth)
 
-// Rotas protegidas
 app.use("/services", servicoRoute)
 app.use("/products", produtoRouter)
 app.use("/plans", planoRouter)
