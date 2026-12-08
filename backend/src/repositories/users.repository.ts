@@ -6,6 +6,12 @@ class UsersRepository {
         return banco<User>("usuarios").select("*")
     }
 
+    async getAllPublic(): Promise<UserPublic[]> {
+        return banco<User>("usuarios")
+            .select("id", "nome", "email", "telefone", "data_nascimento", "tipo", "ativo")
+            .orderBy("nome", "asc")
+    }
+
     async getByTipo(tipo: string): Promise<UserPublic[]> {
         return banco<User>("usuarios")
             .whereRaw("UPPER(tipo) = ?", [tipo.toUpperCase()])

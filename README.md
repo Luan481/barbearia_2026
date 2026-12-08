@@ -137,3 +137,7 @@ A API será iniciada por padrão em `http://localhost:3000`.
   ```
 
 > **Importante:** O script `db.sql` só é executado automaticamente quando o volume `postgres_data` é criado pela primeira vez. Se você alterar o `db.sql` depois de já ter subido o container, execute `docker-compose down -v` seguido de `docker-compose up -d` para recriar as tabelas (isso apagará os dados locais do volume).
+
+
+admin@forja.com
+admin123

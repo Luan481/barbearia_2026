@@ -9,7 +9,8 @@ import {
 } from "../types/agendamentos"
 
 function isBarberUser(req: AuthReq): boolean {
-    return req.user?.tipo?.toUpperCase() === "BARBEIRO"
+    const tipo = req.user?.tipo?.toUpperCase()
+    return tipo === "BARBEIRO" || tipo === "ADM" || tipo === "ADMIN"
 }
 
 class AgendamentosController {

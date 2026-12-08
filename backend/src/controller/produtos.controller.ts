@@ -59,8 +59,11 @@ class ProdutosController {
                 return res.status(404).json({ error: "Produto não encontrado" })
             }
             return res.status(200).json(produto)
-        } catch (error) {
+        } catch (error: any) {
             console.error(error)
+            if (error?.code === "23503") {
+                return res.status(409).json({ error: "Este produto possui vendas vinculadas. Inative-o em vez de excluir." })
+            }
             return res.status(500).json({ error: "Erro ao deletar produto" })
         }
     }

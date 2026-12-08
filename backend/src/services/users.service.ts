@@ -11,6 +11,10 @@ class UserService {
         return usersRepository.getAll()
     }
 
+    async getAllPublic(): Promise<UserPublic[]> {
+        return usersRepository.getAllPublic()
+    }
+
     async getBarbeiros(): Promise<UserPublic[]> {
         return usersRepository.getByTipo("BARBEIRO")
     }
@@ -50,6 +54,27 @@ class UserService {
             senha: senhaHash,
             telefone: dados.telefone?.trim() || null,
             tipo: "CLIENTE",
+            ativo: true,
+        })
+
+        const { senha: _senha, ...publico } = criado
+        void _senha
+        return publico
+    }
+
+    async createBarber(dados: {
+        nome: string
+        email: string
+        senha: string
+        telefone?: string | null
+    }): Promise<UserPublic> {
+        const senhaHash = await bcrypt.hash(dados.senha, saltRounds)
+        const criado = await usersRepository.create({
+            nome: dados.nome.trim(),
+            email: dados.email.trim(),
+            senha: senhaHash,
+            telefone: dados.telefone?.trim() || null,
+            tipo: "BARBEIRO",
             ativo: true,
         })
 

@@ -159,3 +159,6 @@ INSERT INTO produtos (nome, preco, estoque, ativo) VALUES
     ('Energético Lata 250ml', 12.00, 18, TRUE),
     ('Cerveja Long Neck', 12.00, 24, TRUE),
     ('Cerveja Artesanal IPA', 18.00, 12, TRUE);
+
+INSERT INTO usuarios (nome, email, senha, tipo, ativo) VALUES
+    ('Administrador', 'admin@forja.com', '$2b$10$U4wMGIZURkKzWniqHEMm5e35F4/TqA0QAp7XFO.MZpRVBemznXNZ6', 'ADM', TRUE);

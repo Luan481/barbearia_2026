@@ -59,8 +59,11 @@ class PlanoController {
                 return res.status(404).json({ error: "Plano não encontrado" })
             }
             return res.status(200).json(plano)
-        } catch (error) {
+        } catch (error: any) {
             console.error(error)
+            if (error?.code === "23503") {
+                return res.status(409).json({ error: "Este plano possui assinaturas vinculadas. Inative-o em vez de excluir." })
+            }
             return res.status(500).json({ error: "Erro ao deletar plano" })
         }
     }

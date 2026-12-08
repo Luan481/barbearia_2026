@@ -3,10 +3,28 @@ import { AuthReq } from "../middleware/authmiddleware"
 import { userService } from "../services/users.service"
 import { User, CriarUser, UserPublic, CriarClienteRapido } from "../types/usuarios"
 
+function isAdminUser(req: AuthReq): boolean {
+    const tipo = req.user?.tipo?.toUpperCase()
+    return tipo === "ADM" || tipo === "ADMIN"
+}
+
 class UsersController {
     async getAll(req: Request, res: Response<User[] | { error: string }>): Promise<Response> {
         try {
             const users = await userService.getAll()
+            return res.status(200).json(users)
+        } catch (error) {
+            console.error(error)
+            return res.status(500).json({ error: "Erro ao buscar usuários" })
+        }
+    }
+
+    async getAllPublic(req: AuthReq, res: Response<UserPublic[] | { error: string }>): Promise<Response> {
+        try {
+            if (!isAdminUser(req)) {
+                return res.status(403).json({ error: "Acesso restrito ao administrador." })
+            }
+            const users = await userService.getAllPublic()
             return res.status(200).json(users)
         } catch (error) {
             console.error(error)
@@ -49,8 +67,9 @@ class UsersController {
 
     async createQuickClient(req: AuthReq, res: Response<UserPublic | { error: string }>): Promise<Response> {
         try {
-            if (req.user?.tipo?.toUpperCase() !== "BARBEIRO") {
-                return res.status(403).json({ error: "Apenas barbeiros podem cadastrar clientes por aqui." })
+            const tipo = req.user?.tipo?.toUpperCase()
+            if (tipo !== "BARBEIRO" && tipo !== "ADM" && tipo !== "ADMIN") {
+                return res.status(403).json({ error: "Apenas barbeiros ou administradores podem cadastrar clientes por aqui." })
             }
 
             const body = req.body as Partial<CriarClienteRapido>
@@ -71,6 +90,33 @@ class UsersController {
                 return res.status(409).json({ error: "Já existe um usuário cadastrado com este e-mail." })
             }
             return res.status(500).json({ error: "Erro ao cadastrar cliente" })
+        }
+    }
+
+    async createBarber(req: AuthReq, res: Response<UserPublic | { error: string }>): Promise<Response> {
+        try {
+            if (!isAdminUser(req)) {
+                return res.status(403).json({ error: "Apenas administradores podem cadastrar barbeiros." })
+            }
+
+            const body = req.body as Partial<CriarUser>
+            if (!body.nome?.trim() || !body.email?.trim() || !body.senha?.trim()) {
+                return res.status(400).json({ error: "Nome, e-mail e senha são obrigatórios." })
+            }
+
+            const barbeiro = await userService.createBarber({
+                nome: body.nome,
+                email: body.email,
+                senha: body.senha,
+                telefone: body.telefone,
+            })
+            return res.status(201).json(barbeiro)
+        } catch (error: any) {
+            console.error(error)
+            if (error?.code === "23505") {
+                return res.status(409).json({ error: "Já existe um usuário cadastrado com este e-mail." })
+            }
+            return res.status(500).json({ error: "Erro ao cadastrar barbeiro" })
         }
     }
 
@@ -96,8 +142,11 @@ class UsersController {
                 return res.status(404).json({ error: "Usuário não encontrado" })
             }
             return res.status(200).json(user)
-        } catch (error) {
+        } catch (error: any) {
             console.error(error)
+            if (error?.code === "23505") {
+                return res.status(409).json({ error: "Já existe um usuário cadastrado com este e-mail." })
+            }
             return res.status(500).json({ error: "Erro ao atualizar usuário" })
         }
     }
@@ -110,8 +159,11 @@ class UsersController {
                 return res.status(404).json({ error: "Usuário não encontrado" })
             }
             return res.status(200).json(user)
-        } catch (error) {
+        } catch (error: any) {
             console.error(error)
+            if (error?.code === "23503") {
+                return res.status(409).json({ error: "Este usuário possui registros vinculados. Inative-o em vez de excluir." })
+            }
             return res.status(500).json({ error: "Erro ao deletar usuário" })
         }
     }

@@ -1,11 +1,14 @@
 import { LogOut } from "lucide-react";
 import { CabecalhoApp } from "../../../components/CabecalhoApp";
 import { useAuth } from "../../auth";
+import { PainelAdm } from "../../admin";
 import { PainelBarbeiro, PainelCliente } from "../../agendamentos";
 
 export default function DashboardPage() {
   const { session, signOut } = useAuth();
-  const ehBarbeiro = session?.tipo?.toUpperCase() === "BARBEIRO";
+  const tipoUsuario = session?.tipo?.toUpperCase();
+  const ehAdm = tipoUsuario === "ADM" || tipoUsuario === "ADMIN";
+  const ehBarbeiro = tipoUsuario === "BARBEIRO";
 
   return (
     <div className="min-h-screen bg-[#f5f2ec] text-[#302a25] flex flex-col">
@@ -33,7 +36,9 @@ export default function DashboardPage() {
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-10">
         {session &&
-          (ehBarbeiro ? (
+          (ehAdm ? (
+            <PainelAdm sessao={session} />
+          ) : ehBarbeiro ? (
             <PainelBarbeiro sessao={session} />
           ) : (
             <PainelCliente sessao={session} />

@@ -5,7 +5,9 @@ import { ensureAuth } from "../middleware/authmiddleware"
 export const usersRouter = Router()
 
 usersRouter.get("/", usersController.getAll)
+usersRouter.get("/gerenciar", ensureAuth, usersController.getAllPublic)
 usersRouter.get("/barbeiros", usersController.getBarbeiros)
+usersRouter.post("/barbeiros", ensureAuth, usersController.createBarber)
 usersRouter.get("/clientes", usersController.getClientes)
 usersRouter.post("/clientes", ensureAuth, usersController.createQuickClient)
 usersRouter.post("/", usersController.create)

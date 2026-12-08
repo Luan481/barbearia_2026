@@ -23,11 +23,15 @@ import { SecaoSelecionarServicos } from "../components/SecaoSelecionarServicos";
 export default function NovoAgendamentoPage() {
   const { session } = useAuth();
   const navigate = useNavigate();
-  const ehBarbeiro = session?.tipo?.toUpperCase() === "BARBEIRO";
+  const tipoUsuario = session?.tipo?.toUpperCase();
+  const ehBarbeiro =
+    tipoUsuario === "BARBEIRO" ||
+    tipoUsuario === "ADM" ||
+    tipoUsuario === "ADMIN";
 
   const [clienteSelecionadoId, setClienteSelecionadoId] = useState("");
   const [barbeiroSelecionadoId, setBarbeiroSelecionadoId] = useState(() =>
-    ehBarbeiro && session?.id ? session.id : ""
+    tipoUsuario === "BARBEIRO" && session?.id ? session.id : ""
   );
   const [servicosSelecionadosIds, setServicosSelecionadosIds] = useState<
     string[]
