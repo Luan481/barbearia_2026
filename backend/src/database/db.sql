@@ -138,3 +138,24 @@ CREATE TABLE beneficios_aniversario (
 
     UNIQUE (cliente_id, ano)
 );
+
+INSERT INTO servicos (nome, descricao, duracao, preco, ativo) VALUES
+    ('Corte clássico', 'Tesoura e máquina, acabamento na navalha.', 45, 60.00, TRUE),
+    ('Barba completa', 'Toalha quente, óleo e navalha.', 30, 45.00, TRUE),
+    ('Corte + barba', 'O combo completo, sem pressa.', 75, 95.00, TRUE),
+    ('Acabamento', 'Ajuste de contorno entre cortes.', 20, 25.00, TRUE),
+    ('Sobrancelha', 'Alinhamento na navalha.', 15, 20.00, TRUE),
+    ('Coloração', 'Cobertura de grisalhos, tom natural.', 45, 70.00, TRUE);
+
+INSERT INTO produtos (nome, preco, estoque, ativo) VALUES
+    ('Pomada Modeladora Efeito Matte', 45.00, 15, TRUE),
+    ('Pomada Efeito Molhado', 42.00, 12, TRUE),
+    ('Óleo para Barba', 38.00, 10, TRUE),
+    ('Balm Hidratante para Barba', 40.00, 10, TRUE),
+    ('Shampoo Anticaspa Masculino', 35.00, 8, TRUE),
+    ('Minoxidil Tópico 5%', 65.00, 6, TRUE),
+    ('Água Mineral 500ml', 5.00, 30, TRUE),
+    ('Refrigerante Lata 350ml', 7.00, 24, TRUE),
+    ('Energético Lata 250ml', 12.00, 18, TRUE),
+    ('Cerveja Long Neck', 12.00, 24, TRUE),
+    ('Cerveja Artesanal IPA', 18.00, 12, TRUE);

@@ -15,7 +15,8 @@ export interface LoginData {
 }
 
 export interface LoginResponse {
-    nome:string
+    id: string
+    nome: string
     email: string
     tipo: string
     token: string

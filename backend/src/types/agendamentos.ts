@@ -1,3 +1,10 @@
+export interface AgendamentoServicoResumo {
+    id: string
+    nome: string
+    preco: number
+    duracao: number
+}
+
 export interface Agendamento {
     id: string
     cliente_id: string
@@ -6,6 +13,10 @@ export interface Agendamento {
     hora: string
     status: string
     valor: number
+    cliente_nome?: string
+    cliente_telefone?: string | null
+    barbeiro_nome?: string
+    servicos?: AgendamentoServicoResumo[]
 }
 
 export interface CriarAgendamento {
@@ -15,6 +26,17 @@ export interface CriarAgendamento {
     hora: string
     status?: string
     valor?: number
+    servico_ids?: string[]
+}
+
+export interface ProdutoConclusao {
+    produto_id: string
+    quantidade: number
+}
+
+export interface ConcluirAgendamento {
+    produtos?: ProdutoConclusao[]
+    forma_pagamento?: string | null
 }
 
 export type AtualizarAgendamento = Partial<Pick<Agendamento, "status" | "valor">>

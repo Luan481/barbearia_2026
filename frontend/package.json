@@ -12,6 +12,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.107.1",
+    "@tanstack/react-query-devtools": "^5.108.6",
     "axios": "^1.21.1",
     "lucide-react": "^1.72.0",
     "react": "^19.2.8",

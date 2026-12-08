@@ -19,3 +19,12 @@ export interface User {
     tipo: string
     ativo: boolean
 }
+
+export interface CriarClienteRapido {
+    nome: string
+    email?: string
+    senha?: string
+    telefone?: string | null
+}
+
+export type UserPublic = Omit<User, "senha">

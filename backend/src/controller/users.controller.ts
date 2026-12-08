@@ -1,6 +1,7 @@
 import { Request, Response } from "express"
+import { AuthReq } from "../middleware/authmiddleware"
 import { userService } from "../services/users.service"
-import { User, CriarUser } from "../types/usuarios"
+import { User, CriarUser, UserPublic, CriarClienteRapido } from "../types/usuarios"
 
 class UsersController {
     async getAll(req: Request, res: Response<User[] | { error: string }>): Promise<Response> {
@@ -13,13 +14,63 @@ class UsersController {
         }
     }
 
+    async getBarbeiros(req: Request, res: Response<UserPublic[] | { error: string }>): Promise<Response> {
+        try {
+            const barbeiros = await userService.getBarbeiros()
+            return res.status(200).json(barbeiros)
+        } catch (error) {
+            console.error(error)
+            return res.status(500).json({ error: "Erro ao buscar barbeiros" })
+        }
+    }
+
+    async getClientes(req: Request, res: Response<UserPublic[] | { error: string }>): Promise<Response> {
+        try {
+            const clientes = await userService.getClientes()
+            return res.status(200).json(clientes)
+        } catch (error) {
+            console.error(error)
+            return res.status(500).json({ error: "Erro ao buscar clientes" })
+        }
+    }
+
     async create(req: Request<{}, {}, CriarUser>, res: Response<User | { error: string }>): Promise<Response> {
         try {
             const user = await userService.create(req.body)
             return res.status(201).json(user)
-        } catch (error) {
+        } catch (error: any) {
             console.error(error)
+            if (error?.code === "23505") {
+                return res.status(409).json({ error: "Já existe um usuário cadastrado com este e-mail." })
+            }
             return res.status(500).json({ error: "Erro ao cadastrar usuário" })
+        }
+    }
+
+    async createQuickClient(req: AuthReq, res: Response<UserPublic | { error: string }>): Promise<Response> {
+        try {
+            if (req.user?.tipo?.toUpperCase() !== "BARBEIRO") {
+                return res.status(403).json({ error: "Apenas barbeiros podem cadastrar clientes por aqui." })
+            }
+
+            const body = req.body as Partial<CriarClienteRapido>
+            if (!body.nome || !body.nome.trim()) {
+                return res.status(400).json({ error: "Nome do cliente é obrigatório." })
+            }
+
+            const cliente = await userService.createQuickClient({
+                nome: body.nome,
+                email: body.email,
+                senha: body.senha,
+                telefone: body.telefone,
+            })
+            return res.status(201).json(cliente)
+        } catch (error: any) {
+            console.error(error)
+            if (error?.code === "23505") {
+                return res.status(409).json({ error: "Já existe um usuário cadastrado com este e-mail." })
+            }
+            return res.status(500).json({ error: "Erro ao cadastrar cliente" })
         }
     }
 

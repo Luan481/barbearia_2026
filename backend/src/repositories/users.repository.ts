@@ -1,9 +1,17 @@
 import { banco } from "../database/connection"
-import { User, CriarUser } from "../types/usuarios"
+import { User, CriarUser, UserPublic } from "../types/usuarios"
 
 class UsersRepository {
     async getAll(): Promise<User[]> {
         return banco<User>("usuarios").select("*")
+    }
+
+    async getByTipo(tipo: string): Promise<UserPublic[]> {
+        return banco<User>("usuarios")
+            .whereRaw("UPPER(tipo) = ?", [tipo.toUpperCase()])
+            .andWhere({ ativo: true })
+            .select("id", "nome", "email", "telefone", "data_nascimento", "tipo", "ativo")
+            .orderBy("nome", "asc")
     }
 
     async getById(id: string): Promise<User | undefined> {

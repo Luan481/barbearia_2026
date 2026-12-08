@@ -43,6 +43,7 @@ export class AuthService {
         )
 
         return {
+            id: user.id,
             nome: user.nome,
             email: user.email,
             tipo: user.tipo,

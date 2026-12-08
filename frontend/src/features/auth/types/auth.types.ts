@@ -4,6 +4,7 @@ export interface LoginCredentials {
 }
 
 export interface Session {
+  id?: string;
   nome: string;
   email: string;
   tipo: string;
