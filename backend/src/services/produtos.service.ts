@@ -8,9 +8,7 @@ class ProdutosService {
 
     async getById(id: string): Promise<Produtos> {
         const produto = await produtosRepository.getById(id)
-        if (!produto) {
-            throw new Error("Produto não encontrado")
-        }
+        if (!produto) throw new Error("Produto não encontrado")
         return produto
     }
 
@@ -20,34 +18,22 @@ class ProdutosService {
 
     async update(id: string, dados: Partial<CriarProdutos>): Promise<Produtos> {
         const produto = await produtosRepository.update(id, dados)
-        if (!produto) {
-            throw new Error("Produto não encontrado")
-        }
+        if (!produto) throw new Error("Produto não encontrado")
         return produto
     }
 
     async delete(id: string): Promise<Produtos> {
         const produto = await produtosRepository.delete(id)
-        if (!produto) {
-            throw new Error("Produto não encontrado")
-        }
+        if (!produto) throw new Error("Produto não encontrado")
         return produto
     }
 
     async ativar(id: string): Promise<Produtos> {
-        const produto = await produtosRepository.ativar(id)
-        if (!produto) {
-            throw new Error("Produto não encontrado")
-        }
-        return produto
+        return this.update(id, { ativo: true })
     }
 
     async inativar(id: string): Promise<Produtos> {
-        const produto = await produtosRepository.inativar(id)
-        if (!produto) {
-            throw new Error("Produto não encontrado")
-        }
-        return produto
+        return this.update(id, { ativo: false })
     }
 }
 

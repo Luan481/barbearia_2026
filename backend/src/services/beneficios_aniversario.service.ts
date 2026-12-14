@@ -8,9 +8,7 @@ class BeneficioAniversarioService {
 
     async getById(id: string): Promise<BeneficioAniversario> {
         const beneficio = await beneficioAniversarioRepository.getById(id)
-        if (!beneficio) {
-            throw new Error("Benefício não encontrado")
-        }
+        if (!beneficio) throw new Error("Benefício não encontrado")
         return beneficio
     }
 
@@ -20,17 +18,13 @@ class BeneficioAniversarioService {
 
     async update(id: string, dados: AtualizarBeneficioAniversario): Promise<BeneficioAniversario> {
         const beneficio = await beneficioAniversarioRepository.update(id, dados)
-        if (!beneficio) {
-            throw new Error("Benefício não encontrado")
-        }
+        if (!beneficio) throw new Error("Benefício não encontrado")
         return beneficio
     }
 
     async delete(id: string): Promise<BeneficioAniversario> {
         const beneficio = await beneficioAniversarioRepository.delete(id)
-        if (!beneficio) {
-            throw new Error("Benefício não encontrado")
-        }
+        if (!beneficio) throw new Error("Benefício não encontrado")
         return beneficio
     }
 }

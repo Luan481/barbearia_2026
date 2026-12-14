@@ -7,33 +7,28 @@ class AgendamentoServicosRepository {
     }
 
     async getById(id: string): Promise<AgendamentoServico | undefined> {
-        const [item] = await banco<AgendamentoServico>("agendamento_servicos").where({ id }).select("*")
-        return item
+        return banco<AgendamentoServico>("agendamento_servicos").where({ id }).first()
     }
 
     async create(dados: CriarAgendamentoServico): Promise<AgendamentoServico> {
-        const [itemCriado] = await banco<AgendamentoServico>("agendamento_servicos")
+        const [criado] = await banco<AgendamentoServico>("agendamento_servicos")
             .insert({
                 agendamento_id: dados.agendamento_id,
                 servico_id: dados.servico_id,
                 preco: dados.preco,
             })
             .returning("*")
-
-        if (!itemCriado) {
-            throw new Error("O banco não retornou o item de agendamento cadastrado")
-        }
-        return itemCriado
+        return criado
     }
 
     async update(id: string, dados: Partial<CriarAgendamentoServico>): Promise<AgendamentoServico | undefined> {
-        const [itemAtualizado] = await banco<AgendamentoServico>("agendamento_servicos").where({ id }).update(dados).returning("*")
-        return itemAtualizado
+        const [atualizado] = await banco<AgendamentoServico>("agendamento_servicos").where({ id }).update(dados).returning("*")
+        return atualizado
     }
 
     async delete(id: string): Promise<AgendamentoServico | undefined> {
-        const [itemDeletado] = await banco<AgendamentoServico>("agendamento_servicos").where({ id }).delete().returning("*")
-        return itemDeletado
+        const [deletado] = await banco<AgendamentoServico>("agendamento_servicos").where({ id }).delete().returning("*")
+        return deletado
     }
 }
 

@@ -1,14 +1,14 @@
-import { useState } from "react";
-import { User, UserPlus, X } from "lucide-react";
+import { useState } from "react"
+import { User, UserPlus, X } from "lucide-react"
 
-import type { OpcaoUsuario } from "../types/agendamento.types";
-import { FormularioClienteRapido } from "./FormularioClienteRapido";
+import type { OpcaoUsuario } from "../types/agendamento.types"
+import { FormularioClienteRapido } from "./FormularioClienteRapido"
 
 interface SecaoSelecionarClienteProps {
-  clientes: OpcaoUsuario[];
-  carregando: boolean;
-  clienteSelecionadoId: string;
-  aoSelecionarCliente: (clienteId: string) => void;
+  clientes: OpcaoUsuario[]
+  carregando: boolean
+  clienteSelecionadoId: string
+  aoSelecionarCliente: (clienteId: string) => void
 }
 
 export function SecaoSelecionarCliente({
@@ -17,13 +17,13 @@ export function SecaoSelecionarCliente({
   clienteSelecionadoId,
   aoSelecionarCliente,
 }: SecaoSelecionarClienteProps) {
-  const [mostrarNovoFormulario, setMostrarNovoFormulario] = useState(false);
-  const [mensagemSucesso, setMensagemSucesso] = useState<string | null>(null);
+  const [mostrarNovoFormulario, setMostrarNovoFormulario] = useState(false)
+  const [mensagemSucesso, setMensagemSucesso] = useState<string | null>(null)
 
   function handleClienteCriado(criado: OpcaoUsuario) {
-    aoSelecionarCliente(criado.id);
-    setMostrarNovoFormulario(false);
-    setMensagemSucesso(`Cliente "${criado.nome}" cadastrado e selecionado.`);
+    aoSelecionarCliente(criado.id)
+    setMostrarNovoFormulario(false)
+    setMensagemSucesso(`Cliente "${criado.nome}" cadastrado e selecionado.`)
   }
 
   return (
@@ -40,8 +40,8 @@ export function SecaoSelecionarCliente({
         <button
           type="button"
           onClick={() => {
-            setMostrarNovoFormulario((prev) => !prev);
-            setMensagemSucesso(null);
+            setMostrarNovoFormulario((prev) => !prev)
+            setMensagemSucesso(null)
           }}
           className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#ce6a43] text-[#ce6a43] hover:bg-[#ce6a43] hover:text-white transition-colors"
         >
@@ -93,5 +93,5 @@ export function SecaoSelecionarCliente({
         </select>
       )}
     </section>
-  );
+  )
 }

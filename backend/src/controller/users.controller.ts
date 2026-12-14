@@ -145,7 +145,6 @@ class UsersController {
 
             const dados = { ...(req.body as Partial<CriarUser>) }
             if (!isAdminUser(req)) {
-                // Só o administrador pode mudar perfil ou status de uma conta
                 delete dados.tipo
                 delete dados.ativo
             }

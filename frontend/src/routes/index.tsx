@@ -1,10 +1,10 @@
-import { BrowserRouter, Route, Routes as RouterRoutes } from "react-router-dom";
+import { BrowserRouter, Route, Routes as RouterRoutes } from "react-router-dom"
 
-import { LoginPage } from "../features/auth";
-import { RegisterPage } from "../features/register";
-import { DashboardPage } from "../features/dashboard";
-import { NovoAgendamentoPage } from "../features/agendamentos";
-import { PrivateRoute } from "./private-route";
+import { LoginPage } from "../features/auth"
+import { RegisterPage } from "../features/register"
+import { DashboardPage } from "../features/dashboard"
+import { NovoAgendamentoPage } from "../features/agendamentos"
+import { PrivateRoute } from "./private-route"
 
 export const Routes = () => {
   return (
@@ -19,5 +19,5 @@ export const Routes = () => {
         </Route>
       </RouterRoutes>
     </BrowserRouter>
-  );
-};
+  )
+}

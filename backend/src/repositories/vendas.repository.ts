@@ -7,36 +7,29 @@ class VendaRepository {
     }
 
     async getById(id: string): Promise<Venda | undefined> {
-        const [venda] = await banco<Venda>("vendas").where({ id }).select("*")
-        return venda
+        return banco<Venda>("vendas").where({ id }).first()
     }
 
     async create(dados: CriarVenda): Promise<Venda> {
-        const insertData: any = {
-            cliente_id: dados.cliente_id ?? null,
-            valor_total: dados.valor_total ?? 0,
-            forma_pagamento: dados.forma_pagamento ?? null,
-        }
-        if (dados.data) {
-            insertData.data = dados.data
-        }
-
-        const [vendaCriada] = await banco<Venda>("vendas").insert(insertData).returning("*")
-
-        if (!vendaCriada) {
-            throw new Error("O banco não retornou a venda cadastrada")
-        }
-        return vendaCriada
+        const [criado] = await banco<Venda>("vendas")
+            .insert({
+                cliente_id: dados.cliente_id ?? null,
+                valor_total: dados.valor_total ?? 0,
+                forma_pagamento: dados.forma_pagamento ?? null,
+                data: dados.data || undefined,
+            })
+            .returning("*")
+        return criado
     }
 
     async update(id: string, dados: AtualizarVenda): Promise<Venda | undefined> {
-        const [vendaAtualizada] = await banco<Venda>("vendas").where({ id }).update(dados).returning("*")
-        return vendaAtualizada
+        const [atualizado] = await banco<Venda>("vendas").where({ id }).update(dados).returning("*")
+        return atualizado
     }
 
     async delete(id: string): Promise<Venda | undefined> {
-        const [vendaDeletada] = await banco<Venda>("vendas").where({ id }).delete().returning("*")
-        return vendaDeletada
+        const [deletado] = await banco<Venda>("vendas").where({ id }).delete().returning("*")
+        return deletado
     }
 }
 

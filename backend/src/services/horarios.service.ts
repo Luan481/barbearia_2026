@@ -8,9 +8,7 @@ class HorarioService {
 
     async getById(id: string): Promise<Horario> {
         const horario = await horarioRepository.getById(id)
-        if (!horario) {
-            throw new Error("Horário não encontrado")
-        }
+        if (!horario) throw new Error("Horário não encontrado")
         return horario
     }
 
@@ -20,17 +18,13 @@ class HorarioService {
 
     async update(id: string, dados: AtualizarHorario): Promise<Horario> {
         const horario = await horarioRepository.update(id, dados)
-        if (!horario) {
-            throw new Error("Horário não encontrado")
-        }
+        if (!horario) throw new Error("Horário não encontrado")
         return horario
     }
 
     async delete(id: string): Promise<Horario> {
         const horario = await horarioRepository.delete(id)
-        if (!horario) {
-            throw new Error("Horário não encontrado")
-        }
+        if (!horario) throw new Error("Horário não encontrado")
         return horario
     }
 }

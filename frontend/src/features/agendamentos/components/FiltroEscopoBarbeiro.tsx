@@ -1,10 +1,10 @@
-import { formatarDataBR } from "../utils/formatadores";
+import { formatarDataBR } from "../utils/formatadores"
 
 interface FiltroEscopoBarbeiroProps {
-  apenasMeus: boolean;
-  aoAlterarApenasMeus: (apenasMeus: boolean) => void;
-  podeFiltrarMeus: boolean;
-  dataSelecionada: string;
+  apenasMeus: boolean
+  aoAlterarApenasMeus: (apenasMeus: boolean) => void
+  podeFiltrarMeus: boolean
+  dataSelecionada: string
 }
 
 export function FiltroEscopoBarbeiro({
@@ -49,5 +49,5 @@ export function FiltroEscopoBarbeiro({
         </strong>
       </span>
     </div>
-  );
+  )
 }

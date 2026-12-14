@@ -1,16 +1,16 @@
-import { Flame } from "lucide-react";
+import { Flame } from "lucide-react"
 
 interface LogoMarcaProps {
-  tamanho?: "sm" | "md";
-  mostrarSubtitulo?: boolean;
+  tamanho?: "sm" | "md"
+  mostrarSubtitulo?: boolean
 }
 
 export function LogoMarca({
   tamanho = "sm",
   mostrarSubtitulo = true,
 }: LogoMarcaProps) {
-  const tamanhoIcone = tamanho === "md" ? 28 : 24;
-  const classeTexto = tamanho === "md" ? "text-2xl" : "text-xl";
+  const tamanhoIcone = tamanho === "md" ? 28 : 24
+  const classeTexto = tamanho === "md" ? "text-2xl" : "text-xl"
 
   return (
     <div className="flex items-center gap-2">
@@ -24,5 +24,5 @@ export function LogoMarca({
         </span>
       )}
     </div>
-  );
+  )
 }

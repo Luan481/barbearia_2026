@@ -1,16 +1,16 @@
-import { Calendar as IconeCalendario, Scissors } from "lucide-react";
+import { Calendar as IconeCalendario, Scissors } from "lucide-react"
 
-import type { Agendamento } from "../types/agendamento.types";
-import { formatarDataBR } from "../utils/formatadores";
-import { CartaoAgendamento } from "./CartaoAgendamento";
+import type { Agendamento } from "../types/agendamento.types"
+import { formatarDataBR } from "../utils/formatadores"
+import { CartaoAgendamento } from "./CartaoAgendamento"
 
 interface PainelAgendamentosDiaProps {
-  dataSelecionada: string;
-  agendamentos: Agendamento[];
-  ehBarbeiro: boolean;
-  aoCancelar?: (id: string) => void;
-  aoConcluir?: (agendamento: Agendamento) => void;
-  atualizando?: boolean;
+  dataSelecionada: string
+  agendamentos: Agendamento[]
+  ehBarbeiro: boolean
+  aoCancelar?: (id: string) => void
+  aoConcluir?: (agendamento: Agendamento) => void
+  atualizando?: boolean
 }
 
 export function PainelAgendamentosDia({
@@ -67,5 +67,5 @@ export function PainelAgendamentosDia({
         </div>
       )}
     </div>
-  );
+  )
 }

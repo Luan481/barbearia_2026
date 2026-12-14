@@ -1,4 +1,4 @@
-import { api } from "../../../lib/api";
+import { api } from "../../../lib/api"
 import type {
   Agendamento,
   ConcluirAgendamentoPayload,
@@ -10,18 +10,18 @@ import type {
   OpcaoServico,
   OpcaoUsuario,
   StatusAgendamento,
-} from "../types/agendamento.types";
+} from "../types/agendamento.types"
 
 export async function buscarAgendamentos(): Promise<Agendamento[]> {
-  const response = await api.get<Agendamento[]>("/appointments");
-  return response.data;
+  const response = await api.get<Agendamento[]>("/appointments")
+  return response.data
 }
 
 export async function criarAgendamento(
   payload: CriarAgendamentoPayload
 ): Promise<Agendamento> {
-  const response = await api.post<Agendamento>("/appointments", payload);
-  return response.data;
+  const response = await api.post<Agendamento>("/appointments", payload)
+  return response.data
 }
 
 export async function atualizarStatusAgendamento(
@@ -30,8 +30,8 @@ export async function atualizarStatusAgendamento(
 ): Promise<Agendamento> {
   const response = await api.patch<Agendamento>(`/appointments/${id}`, {
     status,
-  });
-  return response.data;
+  })
+  return response.data
 }
 
 export async function concluirAgendamento(
@@ -41,18 +41,18 @@ export async function concluirAgendamento(
   const response = await api.post<Agendamento>(
     `/appointments/${id}/concluir`,
     payload
-  );
-  return response.data;
+  )
+  return response.data
 }
 
 export async function buscarProdutos(): Promise<OpcaoProduto[]> {
-  const response = await api.get<OpcaoProduto[]>("/products");
-  return response.data.filter((item) => item.ativo);
+  const response = await api.get<OpcaoProduto[]>("/products")
+  return response.data.filter((item) => item.ativo)
 }
 
 export async function buscarItensVenda(): Promise<ItemVenda[]> {
-  const response = await api.get<ItemVenda[]>("/sale-items");
-  return response.data;
+  const response = await api.get<ItemVenda[]>("/sale-items")
+  return response.data
 }
 
 export async function buscarHorariosOcupados(
@@ -61,28 +61,28 @@ export async function buscarHorariosOcupados(
 ): Promise<IntervaloOcupado[]> {
   const response = await api.get<IntervaloOcupado[]>("/appointments/ocupados", {
     params: { barbeiro_id: barbeiroId, data },
-  });
-  return response.data;
+  })
+  return response.data
 }
 
 export async function buscarServicos(): Promise<OpcaoServico[]> {
-  const response = await api.get<OpcaoServico[]>("/services");
-  return response.data.filter((item) => item.ativo);
+  const response = await api.get<OpcaoServico[]>("/services")
+  return response.data.filter((item) => item.ativo)
 }
 
 export async function buscarBarbeiros(): Promise<OpcaoUsuario[]> {
-  const response = await api.get<OpcaoUsuario[]>("/users/barbeiros");
-  return response.data;
+  const response = await api.get<OpcaoUsuario[]>("/users/barbeiros")
+  return response.data
 }
 
 export async function buscarClientes(): Promise<OpcaoUsuario[]> {
-  const response = await api.get<OpcaoUsuario[]>("/users/clientes");
-  return response.data;
+  const response = await api.get<OpcaoUsuario[]>("/users/clientes")
+  return response.data
 }
 
 export async function criarClienteRapido(
   payload: CriarClienteRapidoPayload
 ): Promise<OpcaoUsuario> {
-  const response = await api.post<OpcaoUsuario>("/users/clientes", payload);
-  return response.data;
+  const response = await api.post<OpcaoUsuario>("/users/clientes", payload)
+  return response.data
 }

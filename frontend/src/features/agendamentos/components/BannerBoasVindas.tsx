@@ -1,13 +1,13 @@
-import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { Calendar } from "lucide-react";
+import type { ReactNode } from "react"
+import { Link } from "react-router-dom"
+import { Calendar } from "lucide-react"
 
 interface BannerBoasVindasProps {
-  iconeBadge: ReactNode;
-  rotuloBadge: string;
-  classeBadge?: string;
-  primeiroNome: string;
-  subtitulo: string;
+  iconeBadge: ReactNode
+  rotuloBadge: string
+  classeBadge?: string
+  primeiroNome: string
+  subtitulo: string
 }
 
 export function BannerBoasVindas({
@@ -42,5 +42,5 @@ export function BannerBoasVindas({
         </Link>
       </div>
     </section>
-  );
+  )
 }

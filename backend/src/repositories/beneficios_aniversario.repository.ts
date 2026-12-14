@@ -7,33 +7,28 @@ class BeneficiosAniversarioRepository {
     }
 
     async getById(id: string): Promise<BeneficioAniversario | undefined> {
-        const [beneficio] = await banco<BeneficioAniversario>("beneficios_aniversario").where({ id }).select("*")
-        return beneficio
+        return banco<BeneficioAniversario>("beneficios_aniversario").where({ id }).first()
     }
 
     async create(dados: CriarBeneficioAniversario): Promise<BeneficioAniversario> {
-        const [beneficioCriado] = await banco<BeneficioAniversario>("beneficios_aniversario")
+        const [criado] = await banco<BeneficioAniversario>("beneficios_aniversario")
             .insert({
                 cliente_id: dados.cliente_id,
                 ano: dados.ano,
                 utilizado: dados.utilizado ?? false,
             })
             .returning("*")
-
-        if (!beneficioCriado) {
-            throw new Error("O banco não retornou o benefício de aniversário cadastrado")
-        }
-        return beneficioCriado
+        return criado
     }
 
     async update(id: string, dados: AtualizarBeneficioAniversario): Promise<BeneficioAniversario | undefined> {
-        const [beneficioAtualizado] = await banco<BeneficioAniversario>("beneficios_aniversario").where({ id }).update(dados).returning("*")
-        return beneficioAtualizado
+        const [atualizado] = await banco<BeneficioAniversario>("beneficios_aniversario").where({ id }).update(dados).returning("*")
+        return atualizado
     }
 
     async delete(id: string): Promise<BeneficioAniversario | undefined> {
-        const [beneficioDeletado] = await banco<BeneficioAniversario>("beneficios_aniversario").where({ id }).delete().returning("*")
-        return beneficioDeletado
+        const [deletado] = await banco<BeneficioAniversario>("beneficios_aniversario").where({ id }).delete().returning("*")
+        return deletado
     }
 }
 

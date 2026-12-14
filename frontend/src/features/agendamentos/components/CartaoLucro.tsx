@@ -1,23 +1,23 @@
-import { useMemo } from "react";
-import { DollarSign } from "lucide-react";
+import { useMemo } from "react"
+import { DollarSign } from "lucide-react"
 
-import type { ResumoFinanceiro } from "../utils/financeiro";
-import { formatarIntervaloCurtoBR } from "../utils/financeiro";
-import { formatarDataBR, formatarMoeda } from "../utils/formatadores";
+import type { ResumoFinanceiro } from "../utils/financeiro"
+import { formatarIntervaloCurtoBR } from "../utils/financeiro"
+import { formatarDataBR, formatarMoeda } from "../utils/formatadores"
 
-export type PeriodoLucro = "diario" | "semanal" | "mensal";
+export type PeriodoLucro = "diario" | "semanal" | "mensal"
 
-const OPCOES_PERIODO: Array<{ chave: PeriodoLucro; rotulo: string }> = [
+const OPCOES_PERIODO: Array<{ chave: PeriodoLucro, rotulo: string }> = [
   { chave: "diario", rotulo: "Diário" },
   { chave: "semanal", rotulo: "Semanal" },
   { chave: "mensal", rotulo: "Mensal" },
-];
+]
 
 interface CartaoLucroProps {
-  financeiro: ResumoFinanceiro;
-  dataSelecionada: string;
-  periodoLucro: PeriodoLucro;
-  aoAlterarPeriodo: (periodo: PeriodoLucro) => void;
+  financeiro: ResumoFinanceiro
+  dataSelecionada: string
+  periodoLucro: PeriodoLucro
+  aoAlterarPeriodo: (periodo: PeriodoLucro) => void
 }
 
 export function CartaoLucro({
@@ -34,19 +34,19 @@ export function CartaoLucro({
           financeiro.fimSemanaISO
         ),
         ...financeiro.semanal,
-      };
+      }
     }
     if (periodoLucro === "mensal") {
       return {
         rotuloPeriodo: financeiro.rotuloMes,
         ...financeiro.mensal,
-      };
+      }
     }
     return {
       rotuloPeriodo: formatarDataBR(dataSelecionada),
       ...financeiro.diario,
-    };
-  }, [financeiro, periodoLucro, dataSelecionada]);
+    }
+  }, [financeiro, periodoLucro, dataSelecionada])
 
   return (
     <div className="lg:col-span-5 rounded-2xl p-5 bg-[#302a25] text-white border border-[#302a25] flex flex-col justify-between gap-3">
@@ -60,7 +60,7 @@ export function CartaoLucro({
 
         <div className="inline-flex rounded-full bg-white/10 p-0.5">
           {OPCOES_PERIODO.map((opcao) => {
-            const ativo = periodoLucro === opcao.chave;
+            const ativo = periodoLucro === opcao.chave
             return (
               <button
                 key={opcao.chave}
@@ -74,7 +74,7 @@ export function CartaoLucro({
               >
                 {opcao.rotulo}
               </button>
-            );
+            )
           })}
         </div>
       </div>
@@ -102,5 +102,5 @@ export function CartaoLucro({
         </div>
       </div>
     </div>
-  );
+  )
 }

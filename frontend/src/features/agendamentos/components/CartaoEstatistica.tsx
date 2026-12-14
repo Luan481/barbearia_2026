@@ -1,12 +1,12 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from "react"
 
 interface CartaoEstatisticaProps {
-  icone: ReactNode;
-  rotulo: string;
-  valor: string | number;
-  subrotulo?: string;
-  classeFundoIcone?: string;
-  compacto?: boolean;
+  icone: ReactNode
+  rotulo: string
+  valor: string | number
+  subrotulo?: string
+  classeFundoIcone?: string
+  compacto?: boolean
 }
 
 export function CartaoEstatistica({
@@ -35,7 +35,7 @@ export function CartaoEstatistica({
           )}
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -57,5 +57,5 @@ export function CartaoEstatistica({
         </div>
       </div>
     </div>
-  );
+  )
 }

@@ -8,9 +8,7 @@ class VendaService {
 
     async getById(id: string): Promise<Venda> {
         const venda = await vendaRepository.getById(id)
-        if (!venda) {
-            throw new Error("Venda não encontrada")
-        }
+        if (!venda) throw new Error("Venda não encontrada")
         return venda
     }
 
@@ -20,17 +18,13 @@ class VendaService {
 
     async update(id: string, dados: AtualizarVenda): Promise<Venda> {
         const venda = await vendaRepository.update(id, dados)
-        if (!venda) {
-            throw new Error("Venda não encontrada")
-        }
+        if (!venda) throw new Error("Venda não encontrada")
         return venda
     }
 
     async delete(id: string): Promise<Venda> {
         const venda = await vendaRepository.delete(id)
-        if (!venda) {
-            throw new Error("Venda não encontrada")
-        }
+        if (!venda) throw new Error("Venda não encontrada")
         return venda
     }
 }

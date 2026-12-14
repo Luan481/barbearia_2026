@@ -7,12 +7,11 @@ class PlanoRepository {
     }
 
     async getById(id: string): Promise<Plano | undefined> {
-        const [plano] = await banco<Plano>("planos").where({ id }).select("*")
-        return plano
+        return banco<Plano>("planos").where({ id }).first()
     }
 
     async create(dados: CriarPlano): Promise<Plano> {
-        const [planoCriado] = await banco<Plano>("planos")
+        const [criado] = await banco<Plano>("planos")
             .insert({
                 nome: dados.nome,
                 quantidade_cortes: dados.quantidade_cortes,
@@ -20,31 +19,17 @@ class PlanoRepository {
                 ativo: dados.ativo ?? true,
             })
             .returning("*")
-
-        if (!planoCriado) {
-            throw new Error("O banco não retornou o plano cadastrado")
-        }
-        return planoCriado
+        return criado
     }
 
     async update(id: string, dados: Partial<CriarPlano>): Promise<Plano | undefined> {
-        const [planoAtualizado] = await banco<Plano>("planos").where({ id }).update(dados).returning("*")
-        return planoAtualizado
+        const [atualizado] = await banco<Plano>("planos").where({ id }).update(dados).returning("*")
+        return atualizado
     }
 
     async delete(id: string): Promise<Plano | undefined> {
-        const [planoDeletado] = await banco<Plano>("planos").where({ id }).delete().returning("*")
-        return planoDeletado
-    }
-
-    async ativar(id: string): Promise<Plano | undefined> {
-        const [plano] = await banco<Plano>("planos").where({ id }).update({ ativo: true }).returning("*")
-        return plano
-    }
-
-    async inativar(id: string): Promise<Plano | undefined> {
-        const [plano] = await banco<Plano>("planos").where({ id }).update({ ativo: false }).returning("*")
-        return plano
+        const [deletado] = await banco<Plano>("planos").where({ id }).delete().returning("*")
+        return deletado
     }
 }
 

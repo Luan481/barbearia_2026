@@ -7,12 +7,11 @@ class ProdutosRepository {
     }
 
     async getById(id: string): Promise<Produtos | undefined> {
-        const [produto] = await banco<Produtos>("produtos").where({ id }).select("*")
-        return produto
+        return banco<Produtos>("produtos").where({ id }).first()
     }
 
     async create(dados: CriarProdutos): Promise<Produtos> {
-        const [produtoCriado] = await banco<Produtos>("produtos")
+        const [criado] = await banco<Produtos>("produtos")
             .insert({
                 nome: dados.nome,
                 preco: dados.preco,
@@ -20,31 +19,17 @@ class ProdutosRepository {
                 ativo: dados.ativo ?? true,
             })
             .returning("*")
-
-        if (!produtoCriado) {
-            throw new Error("O banco não retornou o produto cadastrado")
-        }
-        return produtoCriado
+        return criado
     }
 
     async update(id: string, dados: Partial<CriarProdutos>): Promise<Produtos | undefined> {
-        const [produtoAtualizado] = await banco<Produtos>("produtos").where({ id }).update(dados).returning("*")
-        return produtoAtualizado
+        const [atualizado] = await banco<Produtos>("produtos").where({ id }).update(dados).returning("*")
+        return atualizado
     }
 
     async delete(id: string): Promise<Produtos | undefined> {
-        const [produtoDeletado] = await banco<Produtos>("produtos").where({ id }).delete().returning("*")
-        return produtoDeletado
-    }
-
-    async ativar(id: string): Promise<Produtos | undefined> {
-        const [produto] = await banco<Produtos>("produtos").where({ id }).update({ ativo: true }).returning("*")
-        return produto
-    }
-
-    async inativar(id: string): Promise<Produtos | undefined> {
-        const [produto] = await banco<Produtos>("produtos").where({ id }).update({ ativo: false }).returning("*")
-        return produto
+        const [deletado] = await banco<Produtos>("produtos").where({ id }).delete().returning("*")
+        return deletado
     }
 }
 

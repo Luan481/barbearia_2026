@@ -1,33 +1,33 @@
-import { useState } from "react";
-import type { FormEvent } from "react";
-import { isAxiosError } from "axios";
+import { useState } from "react"
+import type { FormEvent } from "react"
+import { isAxiosError } from "axios"
 
-import { useCadastrarBarbeiro } from "../hooks/use-admin";
+import { useCadastrarBarbeiro } from "../hooks/use-admin"
 
 interface FormularioNovoBarbeiroProps {
-  aoConcluir: () => void;
-  aoCancelar: () => void;
+  aoConcluir: () => void
+  aoCancelar: () => void
 }
 
 export function FormularioNovoBarbeiro({
   aoConcluir,
   aoCancelar,
 }: FormularioNovoBarbeiroProps) {
-  const [nome, setNome] = useState("");
-  const [email, setEmail] = useState("");
-  const [telefone, setTelefone] = useState("");
-  const [senha, setSenha] = useState("");
-  const [erro, setErro] = useState<string | null>(null);
+  const [nome, setNome] = useState("")
+  const [email, setEmail] = useState("")
+  const [telefone, setTelefone] = useState("")
+  const [senha, setSenha] = useState("")
+  const [erro, setErro] = useState<string | null>(null)
 
-  const { mutate: cadastrar, isPending } = useCadastrarBarbeiro();
+  const { mutate: cadastrar, isPending } = useCadastrarBarbeiro()
 
   function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    setErro(null);
+    event.preventDefault()
+    setErro(null)
 
     if (!nome.trim() || !email.trim() || !senha.trim()) {
-      setErro("Nome, e-mail e senha são obrigatórios.");
-      return;
+      setErro("Nome, e-mail e senha são obrigatórios.")
+      return
     }
 
     cadastrar(
@@ -39,20 +39,20 @@ export function FormularioNovoBarbeiro({
       },
       {
         onSuccess: () => {
-          setNome("");
-          setEmail("");
-          setTelefone("");
-          setSenha("");
-          aoConcluir();
+          setNome("")
+          setEmail("")
+          setTelefone("")
+          setSenha("")
+          aoConcluir()
         },
         onError: (err) => {
           const msg = isAxiosError<{ error?: string }>(err)
             ? err.response?.data?.error ?? "Erro ao cadastrar barbeiro."
-            : "Erro ao cadastrar barbeiro.";
-          setErro(msg);
+            : "Erro ao cadastrar barbeiro."
+          setErro(msg)
         },
       }
-    );
+    )
   }
 
   return (
@@ -144,5 +144,5 @@ export function FormularioNovoBarbeiro({
         </button>
       </div>
     </form>
-  );
+  )
 }

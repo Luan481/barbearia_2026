@@ -8,9 +8,7 @@ class AssinaturaService {
 
     async getById(id: string): Promise<Assinatura> {
         const assinatura = await assinaturaRepository.getById(id)
-        if (!assinatura) {
-            throw new Error("Assinatura não encontrada")
-        }
+        if (!assinatura) throw new Error("Assinatura não encontrada")
         return assinatura
     }
 
@@ -20,17 +18,13 @@ class AssinaturaService {
 
     async update(id: string, dados: AtualizarAssinatura): Promise<Assinatura> {
         const assinatura = await assinaturaRepository.update(id, dados)
-        if (!assinatura) {
-            throw new Error("Assinatura não encontrada")
-        }
+        if (!assinatura) throw new Error("Assinatura não encontrada")
         return assinatura
     }
 
     async delete(id: string): Promise<Assinatura> {
         const assinatura = await assinaturaRepository.delete(id)
-        if (!assinatura) {
-            throw new Error("Assinatura não encontrada")
-        }
+        if (!assinatura) throw new Error("Assinatura não encontrada")
         return assinatura
     }
 }

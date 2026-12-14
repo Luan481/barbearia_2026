@@ -1,7 +1,4 @@
 #!/bin/sh
-# Backup periódico do banco (RNF07).
-# Gera um dump compactado em /backups a cada BACKUP_INTERVAL_SECONDS
-# e apaga os arquivos com mais de BACKUP_RETENTION_DAYS dias.
 set -u
 
 INTERVALO="${BACKUP_INTERVAL_SECONDS:-86400}"

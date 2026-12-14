@@ -1,79 +1,79 @@
-import { useState } from "react";
-import type { FormEvent } from "react";
-import { isAxiosError } from "axios";
-import { Plus, Scissors, X } from "lucide-react";
+import { useState } from "react"
+import type { FormEvent } from "react"
+import { isAxiosError } from "axios"
+import { Plus, Scissors, X } from "lucide-react"
 
-import { formatarMoeda } from "../../agendamentos/utils/formatadores";
+import { formatarMoeda } from "../../agendamentos/utils/formatadores"
 import {
   useAlternarStatusServico,
   useAtualizarServico,
   useCriarServico,
   useExcluirServico,
   useServicosAdmin,
-} from "../hooks/use-admin";
-import type { ServicoAdmin } from "../types/admin.types";
-import { BadgeStatusAtivo } from "./BadgeStatusAtivo";
-import { BotoesAcaoLinha } from "./BotoesAcaoLinha";
+} from "../hooks/use-admin"
+import type { ServicoAdmin } from "../types/admin.types"
+import { BadgeStatusAtivo } from "./BadgeStatusAtivo"
+import { BotoesAcaoLinha } from "./BotoesAcaoLinha"
 
 export function AbaServicos() {
-  const { data: servicos = [], isLoading } = useServicosAdmin();
-  const { mutate: criar, isPending: criando } = useCriarServico();
-  const { mutate: atualizar, isPending: atualizando } = useAtualizarServico();
+  const { data: servicos = [], isLoading } = useServicosAdmin()
+  const { mutate: criar, isPending: criando } = useCriarServico()
+  const { mutate: atualizar, isPending: atualizando } = useAtualizarServico()
   const { mutate: alternarStatus, isPending: alternando } =
-    useAlternarStatusServico();
-  const { mutate: excluir, isPending: excluindo } = useExcluirServico();
+    useAlternarStatusServico()
+  const { mutate: excluir, isPending: excluindo } = useExcluirServico()
 
-  const [mostrarFormulario, setMostrarFormulario] = useState(false);
-  const [editando, setEditando] = useState<ServicoAdmin | null>(null);
-  const [nome, setNome] = useState("");
-  const [descricao, setDescricao] = useState("");
-  const [duracao, setDuracao] = useState("45");
-  const [preco, setPreco] = useState("");
-  const [erro, setErro] = useState<string | null>(null);
+  const [mostrarFormulario, setMostrarFormulario] = useState(false)
+  const [editando, setEditando] = useState<ServicoAdmin | null>(null)
+  const [nome, setNome] = useState("")
+  const [descricao, setDescricao] = useState("")
+  const [duracao, setDuracao] = useState("45")
+  const [preco, setPreco] = useState("")
+  const [erro, setErro] = useState<string | null>(null)
 
   function abrirNovo() {
-    setEditando(null);
-    setNome("");
-    setDescricao("");
-    setDuracao("45");
-    setPreco("");
-    setErro(null);
-    setMostrarFormulario(true);
+    setEditando(null)
+    setNome("")
+    setDescricao("")
+    setDuracao("45")
+    setPreco("")
+    setErro(null)
+    setMostrarFormulario(true)
   }
 
   function abrirEdicao(servico: ServicoAdmin) {
-    setEditando(servico);
-    setNome(servico.nome);
-    setDescricao(servico.descricao ?? "");
-    setDuracao(String(servico.duracao));
-    setPreco(String(servico.preco));
-    setErro(null);
-    setMostrarFormulario(true);
+    setEditando(servico)
+    setNome(servico.nome)
+    setDescricao(servico.descricao ?? "")
+    setDuracao(String(servico.duracao))
+    setPreco(String(servico.preco))
+    setErro(null)
+    setMostrarFormulario(true)
   }
 
   function fecharFormulario() {
-    setMostrarFormulario(false);
-    setEditando(null);
-    setErro(null);
+    setMostrarFormulario(false)
+    setEditando(null)
+    setErro(null)
   }
 
   function handleErro(err: unknown, padrao: string) {
     const msg = isAxiosError<{ error?: string }>(err)
       ? err.response?.data?.error ?? padrao
-      : padrao;
-    setErro(msg);
+      : padrao
+    setErro(msg)
   }
 
   function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    setErro(null);
+    event.preventDefault()
+    setErro(null)
 
-    const duracaoNum = Number(duracao);
-    const precoNum = Number(preco);
+    const duracaoNum = Number(duracao)
+    const precoNum = Number(preco)
 
     if (!nome.trim() || duracaoNum <= 0 || precoNum < 0 || Number.isNaN(precoNum)) {
-      setErro("Preencha nome, duração e preço válidos.");
-      return;
+      setErro("Preencha nome, duração e preço válidos.")
+      return
     }
 
     const payload = {
@@ -81,7 +81,7 @@ export function AbaServicos() {
       descricao: descricao.trim() || null,
       duracao: duracaoNum,
       preco: precoNum,
-    };
+    }
 
     if (editando) {
       atualizar(
@@ -90,24 +90,24 @@ export function AbaServicos() {
           onSuccess: fecharFormulario,
           onError: (err) => handleErro(err, "Erro ao atualizar serviço."),
         }
-      );
-      return;
+      )
+      return
     }
 
     criar(payload, {
       onSuccess: fecharFormulario,
       onError: (err) => handleErro(err, "Erro ao cadastrar serviço."),
-    });
+    })
   }
 
   function handleExcluir(servico: ServicoAdmin) {
-    setErro(null);
+    setErro(null)
     excluir(servico.id, {
       onError: (err) => handleErro(err, "Erro ao excluir serviço."),
-    });
+    })
   }
 
-  const ocupado = criando || atualizando || alternando || excluindo;
+  const ocupado = criando || atualizando || alternando || excluindo
 
   return (
     <div className="bg-white rounded-3xl p-6 border border-[#ded8cf] shadow-xs flex flex-col gap-5">
@@ -269,5 +269,5 @@ export function AbaServicos() {
         </div>
       )}
     </div>
-  );
+  )
 }

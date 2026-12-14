@@ -1,45 +1,45 @@
-import { useMemo, useState } from "react";
-import { Calendar, Clock, Scissors, UserCheck } from "lucide-react";
+import { useMemo, useState } from "react"
+import { Calendar, Clock, Scissors, UserCheck } from "lucide-react"
 
-import type { Session } from "../../auth/types/auth.types";
+import type { Session } from "../../auth/types/auth.types"
 import {
   useAgendamentos,
   useAtualizarStatusAgendamento,
-} from "../hooks/use-agendamentos";
+} from "../hooks/use-agendamentos"
 import {
   formatarDataBR,
   normalizarData,
   normalizarHora,
   obterHojeISO,
-} from "../utils/formatadores";
-import { BannerBoasVindas } from "./BannerBoasVindas";
-import { CalendarioAgendamentos } from "./CalendarioAgendamentos";
-import { CartaoEstatistica } from "./CartaoEstatistica";
-import { FeedbackConsulta } from "./FeedbackConsulta";
+} from "../utils/formatadores"
+import { BannerBoasVindas } from "./BannerBoasVindas"
+import { CalendarioAgendamentos } from "./CalendarioAgendamentos"
+import { CartaoEstatistica } from "./CartaoEstatistica"
+import { FeedbackConsulta } from "./FeedbackConsulta"
 
 interface PainelClienteProps {
-  sessao: Session;
+  sessao: Session
 }
 
 export function PainelCliente({ sessao }: PainelClienteProps) {
-  const [dataSelecionada, setDataSelecionada] = useState(obterHojeISO);
-  const { data: agendamentos = [], isLoading, isError } = useAgendamentos();
+  const [dataSelecionada, setDataSelecionada] = useState(obterHojeISO)
+  const { data: agendamentos = [], isLoading, isError } = useAgendamentos()
   const { mutate: atualizarStatus, isPending: atualizando } =
-    useAtualizarStatusAgendamento();
+    useAtualizarStatusAgendamento()
 
   const proximosAgendamentos = useMemo(() => {
-    const hoje = obterHojeISO();
+    const hoje = obterHojeISO()
     return agendamentos.filter(
       (item) =>
         item.status.toUpperCase() === "AGENDADO" &&
         normalizarData(item.data) >= hoje
-    );
-  }, [agendamentos]);
+    )
+  }, [agendamentos])
 
-  const proximoAgendamento = proximosAgendamentos[0];
+  const proximoAgendamento = proximosAgendamentos[0]
 
   function handleCancelar(id: string) {
-    atualizarStatus({ id, status: "CANCELADO" });
+    atualizarStatus({ id, status: "CANCELADO" })
   }
 
   return (
@@ -97,5 +97,5 @@ export function PainelCliente({ sessao }: PainelClienteProps) {
         />
       )}
     </div>
-  );
+  )
 }
