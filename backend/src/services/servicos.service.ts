@@ -7,11 +7,9 @@ class ServicoService {
     }
 
     async getById(id: string): Promise<Servico> {
-        const registro = await servicoRepository.getById(id)
-        if (!registro) {
-            throw new Error("Registro não encontrado")
-        }
-        return registro
+        const servico = await servicoRepository.getById(id)
+        if (!servico) throw new Error("Registro não encontrado")
+        return servico
     }
 
     async create(dados: CriarServico): Promise<Servico> {
@@ -19,35 +17,23 @@ class ServicoService {
     }
 
     async update(id: string, dados: Partial<CriarServico>): Promise<Servico> {
-        const registro = await servicoRepository.update(id, dados)
-        if (!registro) {
-            throw new Error("Registro não encontrado")
-        }
-        return registro
+        const servico = await servicoRepository.update(id, dados)
+        if (!servico) throw new Error("Registro não encontrado")
+        return servico
     }
 
     async delete(id: string): Promise<Servico> {
-        const registro = await servicoRepository.delete(id)
-        if (!registro) {
-            throw new Error("Registro não encontrado")
-        }
-        return registro
+        const servico = await servicoRepository.delete(id)
+        if (!servico) throw new Error("Registro não encontrado")
+        return servico
     }
 
     async ativar(id: string): Promise<Servico> {
-        const registro = await servicoRepository.ativar(id)
-        if (!registro) {
-            throw new Error("Registro não encontrado")
-        }
-        return registro
+        return this.update(id, { ativo: true })
     }
 
     async inativar(id: string): Promise<Servico> {
-        const registro = await servicoRepository.inativar(id)
-        if (!registro) {
-            throw new Error("Registro não encontrado")
-        }
-        return registro
+        return this.update(id, { ativo: false })
     }
 }
 

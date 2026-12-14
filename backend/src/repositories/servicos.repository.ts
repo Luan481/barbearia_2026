@@ -7,12 +7,11 @@ class ServicoRepository {
     }
 
     async getById(id: string): Promise<Servico | undefined> {
-        const [servico] = await banco<Servico>("servicos").where({ id }).select("*")
-        return servico
+        return banco<Servico>("servicos").where({ id }).first()
     }
 
     async create(dados: CriarServico): Promise<Servico> {
-        const [servicoCriado] = await banco<Servico>("servicos")
+        const [criado] = await banco<Servico>("servicos")
             .insert({
                 nome: dados.nome,
                 descricao: dados.descricao ?? null,
@@ -21,31 +20,17 @@ class ServicoRepository {
                 ativo: dados.ativo ?? true,
             })
             .returning("*")
-
-        if (!servicoCriado) {
-            throw new Error("O banco não retornou o serviço cadastrado")
-        }
-        return servicoCriado
+        return criado
     }
 
     async update(id: string, dados: Partial<CriarServico>): Promise<Servico | undefined> {
-        const [servicoAtualizado] = await banco<Servico>("servicos").where({ id }).update(dados).returning("*")
-        return servicoAtualizado
+        const [atualizado] = await banco<Servico>("servicos").where({ id }).update(dados).returning("*")
+        return atualizado
     }
 
     async delete(id: string): Promise<Servico | undefined> {
-        const [servicoDeletado] = await banco<Servico>("servicos").where({ id }).delete().returning("*")
-        return servicoDeletado
-    }
-
-    async ativar(id: string): Promise<Servico | undefined> {
-        const [servico] = await banco<Servico>("servicos").where({ id }).update({ ativo: true }).returning("*")
-        return servico
-    }
-
-    async inativar(id: string): Promise<Servico | undefined> {
-        const [servico] = await banco<Servico>("servicos").where({ id }).update({ ativo: false }).returning("*")
-        return servico
+        const [deletado] = await banco<Servico>("servicos").where({ id }).delete().returning("*")
+        return deletado
     }
 }
 

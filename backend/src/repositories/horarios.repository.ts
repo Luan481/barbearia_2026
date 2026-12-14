@@ -7,12 +7,11 @@ class HorariosRepository {
     }
 
     async getById(id: string): Promise<Horario | undefined> {
-        const [horario] = await banco<Horario>("horarios").where({ id }).select("*")
-        return horario
+        return banco<Horario>("horarios").where({ id }).first()
     }
 
     async create(dados: CriarHorario): Promise<Horario> {
-        const [horarioCriado] = await banco<Horario>("horarios")
+        const [criado] = await banco<Horario>("horarios")
             .insert({
                 barbeiro_id: dados.barbeiro_id,
                 data: dados.data,
@@ -20,21 +19,17 @@ class HorariosRepository {
                 disponivel: dados.disponivel ?? true,
             })
             .returning("*")
-
-        if (!horarioCriado) {
-            throw new Error("O banco não retornou o horário cadastrado")
-        }
-        return horarioCriado
+        return criado
     }
 
     async update(id: string, dados: AtualizarHorario): Promise<Horario | undefined> {
-        const [horarioAtualizado] = await banco<Horario>("horarios").where({ id }).update(dados).returning("*")
-        return horarioAtualizado
+        const [atualizado] = await banco<Horario>("horarios").where({ id }).update(dados).returning("*")
+        return atualizado
     }
 
     async delete(id: string): Promise<Horario | undefined> {
-        const [horarioDeletado] = await banco<Horario>("horarios").where({ id }).delete().returning("*")
-        return horarioDeletado
+        const [deletado] = await banco<Horario>("horarios").where({ id }).delete().returning("*")
+        return deletado
     }
 }
 

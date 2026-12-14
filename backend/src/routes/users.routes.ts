@@ -4,11 +4,9 @@ import { ensureAdmin, ensureAuth, ensureStaff } from "../middleware/authmiddlewa
 
 export const usersRouter = Router()
 
-// Rotas públicas: cadastro de cliente e lista de barbeiros
 usersRouter.post("/", usersController.create)
 usersRouter.get("/barbeiros", usersController.getBarbeiros)
 
-// Daqui para baixo é obrigatório estar autenticado
 usersRouter.use(ensureAuth)
 
 usersRouter.get("/", ensureAdmin, usersController.getAllPublic)

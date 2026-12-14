@@ -7,12 +7,11 @@ class AssinaturasRepository {
     }
 
     async getById(id: string): Promise<Assinatura | undefined> {
-        const [assinatura] = await banco<Assinatura>("assinaturas").where({ id }).select("*")
-        return assinatura
+        return banco<Assinatura>("assinaturas").where({ id }).first()
     }
 
     async create(dados: CriarAssinatura): Promise<Assinatura> {
-        const [assinaturaCriada] = await banco<Assinatura>("assinaturas")
+        const [criado] = await banco<Assinatura>("assinaturas")
             .insert({
                 cliente_id: dados.cliente_id,
                 plano_id: dados.plano_id,
@@ -22,21 +21,17 @@ class AssinaturasRepository {
                 status: dados.status ?? "ATIVA",
             })
             .returning("*")
-
-        if (!assinaturaCriada) {
-            throw new Error("O banco não retornou a assinatura cadastrada")
-        }
-        return assinaturaCriada
+        return criado
     }
 
     async update(id: string, dados: AtualizarAssinatura): Promise<Assinatura | undefined> {
-        const [assinaturaAtualizada] = await banco<Assinatura>("assinaturas").where({ id }).update(dados).returning("*")
-        return assinaturaAtualizada
+        const [atualizado] = await banco<Assinatura>("assinaturas").where({ id }).update(dados).returning("*")
+        return atualizado
     }
 
     async delete(id: string): Promise<Assinatura | undefined> {
-        const [assinaturaDeletada] = await banco<Assinatura>("assinaturas").where({ id }).delete().returning("*")
-        return assinaturaDeletada
+        const [deletado] = await banco<Assinatura>("assinaturas").where({ id }).delete().returning("*")
+        return deletado
     }
 }
 

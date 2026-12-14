@@ -54,8 +54,6 @@ class AgendamentosController {
                 return res.status(400).json({ error: "Barbeiro, data e horário são obrigatórios." })
             }
 
-            // Valor e status só podem ser definidos pela equipe; para o cliente,
-            // o valor é sempre calculado a partir dos serviços escolhidos.
             const ehEquipe = isBarberUser(req)
             const agendamento = await agendamentoService.create({
                 cliente_id: clienteId,
@@ -109,7 +107,6 @@ class AgendamentosController {
                 if (body.status?.toUpperCase() !== "CANCELADO") {
                     return res.status(403).json({ error: "Cliente só pode cancelar o próprio agendamento" })
                 }
-                // O cliente só altera o status; qualquer outro campo é ignorado
                 body = { status: "CANCELADO" }
             }
 
