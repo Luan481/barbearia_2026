@@ -80,3 +80,8 @@ export interface ItemVenda {
   quantidade: number;
   preco: number;
 }
+
+export interface IntervaloOcupado {
+  inicio: string;
+  fim: string;
+}

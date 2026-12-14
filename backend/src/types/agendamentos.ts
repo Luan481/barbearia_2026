@@ -40,3 +40,8 @@ export interface ConcluirAgendamento {
 }
 
 export type AtualizarAgendamento = Partial<Pick<Agendamento, "status" | "valor">>
+
+export interface IntervaloOcupado {
+    inicio: string
+    fim: string
+}

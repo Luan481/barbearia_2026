@@ -4,6 +4,7 @@ import type {
   ConcluirAgendamentoPayload,
   CriarAgendamentoPayload,
   CriarClienteRapidoPayload,
+  IntervaloOcupado,
   ItemVenda,
   OpcaoProduto,
   OpcaoServico,
@@ -57,8 +58,8 @@ export async function buscarItensVenda(): Promise<ItemVenda[]> {
 export async function buscarHorariosOcupados(
   barbeiroId: string,
   data: string
-): Promise<string[]> {
-  const response = await api.get<string[]>("/appointments/ocupados", {
+): Promise<IntervaloOcupado[]> {
+  const response = await api.get<IntervaloOcupado[]>("/appointments/ocupados", {
     params: { barbeiro_id: barbeiroId, data },
   });
   return response.data;

@@ -1,10 +1,33 @@
+import type { Knex } from "knex"
 import { agendamentoRepository } from "../repositories/agendamentos.repository"
 import {
     Agendamento,
     AtualizarAgendamento,
     ConcluirAgendamento,
     CriarAgendamento,
+    IntervaloOcupado,
 } from "../types/agendamentos"
+
+// Duração usada quando não há serviços (ex.: horário bloqueado manualmente),
+// igual ao intervalo entre os horários oferecidos no frontend.
+const DURACAO_PADRAO_MIN = 60
+
+function criarErro(nome: string, mensagem: string): Error {
+    const err = new Error(mensagem)
+    err.name = nome
+    return err
+}
+
+function paraMinutos(hora: string): number {
+    const [h, m] = hora.slice(0, 5).split(":").map(Number)
+    return (h ?? 0) * 60 + (m ?? 0)
+}
+
+function paraHora(minutos: number): string {
+    const h = Math.floor(minutos / 60)
+    const m = minutos % 60
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`
+}
 
 function isPastDateTime(data: string, hora: string): boolean {
     const now = new Date()
@@ -25,8 +48,31 @@ class AgendamentoService {
         return agendamentoRepository.getAll(clienteId)
     }
 
-    async getOccupiedTimes(barbeiroId: string, data: string): Promise<string[]> {
-        return agendamentoRepository.getOccupiedTimes(barbeiroId, data)
+    /** Intervalos [inicio, fim) já ocupados na agenda do barbeiro no dia. */
+    async getOccupiedIntervals(
+        barbeiroId: string,
+        data: string,
+        trx?: Knex.Transaction
+    ): Promise<IntervaloOcupado[]> {
+        // Dentro de uma transação as consultas precisam ser sequenciais (mesma conexão)
+        const agendados = await agendamentoRepository.getAgendamentosDoDia(barbeiroId, data, trx)
+        const bloqueados = await agendamentoRepository.getHorariosBloqueados(barbeiroId, data, trx)
+
+        const intervalos = [
+            ...agendados.map((ag) => ({
+                inicio: paraMinutos(ag.hora),
+                fim: paraMinutos(ag.hora) + (ag.duracao > 0 ? ag.duracao : DURACAO_PADRAO_MIN),
+            })),
+            ...bloqueados.map((hora) => ({
+                inicio: paraMinutos(hora),
+                fim: paraMinutos(hora) + DURACAO_PADRAO_MIN,
+            })),
+        ].sort((a, b) => a.inicio - b.inicio)
+
+        return intervalos.map((intervalo) => ({
+            inicio: paraHora(intervalo.inicio),
+            fim: paraHora(intervalo.fim),
+        }))
     }
 
     async getById(id: string): Promise<Agendamento> {
@@ -39,26 +85,48 @@ class AgendamentoService {
 
     async create(dados: CriarAgendamento): Promise<Agendamento> {
         if (isPastDateTime(dados.data, dados.hora)) {
-            const err = new Error("Só é possível agendar para horários posteriores ao atual.")
-            err.name = "ValidationError"
-            throw err
+            throw criarErro("ValidationError", "Só é possível agendar para horários posteriores ao atual.")
         }
 
-        const conflito = await agendamentoRepository.hasConflict(
-            dados.barbeiro_id,
-            dados.data,
-            dados.hora
-        )
-        if (conflito) {
-            const err = new Error("Este horário já está ocupado para o barbeiro selecionado.")
-            err.name = "ConflictError"
-            throw err
+        const servicoIds = Array.from(new Set(dados.servico_ids ?? []))
+        if (servicoIds.length === 0) {
+            throw criarErro("ValidationError", "Selecione pelo menos um serviço.")
         }
 
-        return agendamentoRepository.create(dados)
+        const servicos = await agendamentoRepository.getServicosAtivos(servicoIds)
+        if (servicos.length !== servicoIds.length) {
+            throw criarErro("ValidationError", "Um ou mais serviços selecionados não estão disponíveis.")
+        }
+
+        // Verifica se [inicio, fim) do novo agendamento sobrepõe algum horário ocupado
+        const duracao = servicos.reduce((soma, servico) => soma + Number(servico.duracao), 0)
+        const inicio = paraMinutos(dados.hora)
+        const fim = inicio + (duracao > 0 ? duracao : DURACAO_PADRAO_MIN)
+
+        // A checagem roda dentro da transação, depois da trava da agenda do barbeiro,
+        // para que dois pedidos simultâneos não consigam o mesmo horário.
+        return agendamentoRepository.create({ ...dados, servico_ids: servicoIds }, async (trx) => {
+            const ocupados = await this.getOccupiedIntervals(dados.barbeiro_id, dados.data, trx)
+            const conflito = ocupados.some(
+                (intervalo) => inicio < paraMinutos(intervalo.fim) && paraMinutos(intervalo.inicio) < fim
+            )
+            if (conflito) {
+                throw criarErro(
+                    "ConflictError",
+                    "O barbeiro já tem atendimento nesse período. Escolha outro horário."
+                )
+            }
+        })
     }
 
     async update(id: string, dados: AtualizarAgendamento): Promise<Agendamento> {
+        if (dados.status?.toUpperCase() === "CANCELADO") {
+            const existente = await this.getById(id)
+            if (existente.status.toUpperCase() !== "AGENDADO") {
+                throw criarErro("ValidationError", "Só é possível cancelar agendamentos em aberto.")
+            }
+        }
+
         const agendamento = await agendamentoRepository.update(id, dados)
         if (!agendamento) {
             throw new Error("Agendamento não encontrado")

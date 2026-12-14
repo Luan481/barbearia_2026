@@ -75,3 +75,35 @@ export function formatarDataBR(dataISO: string): string {
   const [ano, mes, dia] = normalizada.split("-");
   return `${dia}/${mes}/${ano}`;
 }
+
+// Duração assumida quando nenhum serviço foi escolhido ainda (intervalo entre horários).
+export const DURACAO_PADRAO_MIN = 60;
+
+function paraMinutos(hora: string): number {
+  const [h, m] = hora.slice(0, 5).split(":").map(Number);
+  return (h ?? 0) * 60 + (m ?? 0);
+}
+
+/**
+ * Horários da grade em que um atendimento de `duracao` minutos
+ * sobreporia algum intervalo já ocupado.
+ */
+export function calcularHorariosIndisponiveis(
+  ocupados: Array<{ inicio: string; fim: string }>,
+  duracao: number
+): Set<string> {
+  const duracaoFinal = duracao > 0 ? duracao : DURACAO_PADRAO_MIN;
+  const indisponiveis = new Set<string>();
+
+  for (const horario of HORARIOS_PADRAO) {
+    const inicio = paraMinutos(horario);
+    const fim = inicio + duracaoFinal;
+    const conflita = ocupados.some(
+      (intervalo) =>
+        inicio < paraMinutos(intervalo.fim) && paraMinutos(intervalo.inicio) < fim
+    );
+    if (conflita) indisponiveis.add(horario);
+  }
+
+  return indisponiveis;
+}

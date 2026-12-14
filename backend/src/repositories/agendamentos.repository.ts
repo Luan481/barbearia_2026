@@ -1,3 +1,4 @@
+import type { Knex } from "knex"
 import { banco } from "../database/connection"
 import {
     Agendamento,
@@ -82,34 +83,70 @@ class AgendamentoRepository {
         return detalhado
     }
 
-    async getOccupiedTimes(barbeiroId: string, data: string): Promise<string[]> {
-        const agendados = await banco("agendamentos")
-            .where({ barbeiro_id: barbeiroId, data })
-            .whereRaw("UPPER(status) <> 'CANCELADO'")
-            .select(banco.raw("TO_CHAR(hora, 'HH24:MI') as hora"))
+    /**
+     * Agendamentos ativos do barbeiro no dia, com a duração total (soma dos serviços).
+     * duracao = 0 quando o agendamento não tem serviços vinculados.
+     */
+    async getAgendamentosDoDia(
+        barbeiroId: string,
+        data: string,
+        db: Knex | Knex.Transaction = banco
+    ): Promise<Array<{ hora: string; duracao: number }>> {
+        const linhas = await db("agendamentos as a")
+            .leftJoin("agendamento_servicos as ags", "ags.agendamento_id", "a.id")
+            .leftJoin("servicos as s", "ags.servico_id", "s.id")
+            .where({ "a.barbeiro_id": barbeiroId, "a.data": data })
+            .whereRaw("UPPER(a.status) <> 'CANCELADO'")
+            .groupBy("a.id", "a.hora")
+            .select(
+                db.raw("TO_CHAR(a.hora, 'HH24:MI') as hora"),
+                db.raw("COALESCE(SUM(s.duracao), 0)::int as duracao")
+            )
 
-        const bloqueados = await banco("horarios")
+        return linhas.map((linha: { hora: string; duracao: number | string }) => ({
+            hora: linha.hora,
+            duracao: Number(linha.duracao),
+        }))
+    }
+
+    /** Horários bloqueados manualmente para o barbeiro no dia. */
+    async getHorariosBloqueados(
+        barbeiroId: string,
+        data: string,
+        db: Knex | Knex.Transaction = banco
+    ): Promise<string[]> {
+        const linhas = await db("horarios")
             .where({ barbeiro_id: barbeiroId, data, disponivel: false })
-            .select(banco.raw("TO_CHAR(hora, 'HH24:MI') as hora"))
+            .select(db.raw("TO_CHAR(hora, 'HH24:MI') as hora"))
 
-        const horas = new Set<string>()
-        for (const row of [...agendados, ...bloqueados]) {
-            if (row.hora) horas.add(row.hora)
-        }
-        return Array.from(horas).sort()
+        return linhas.map((linha: { hora: string }) => linha.hora)
     }
 
-    async hasConflict(barbeiroId: string, data: string, hora: string): Promise<boolean> {
-        const existing = await banco("agendamentos")
-            .where({ barbeiro_id: barbeiroId, data, hora })
-            .whereRaw("UPPER(status) <> 'CANCELADO'")
-            .first("id")
-
-        return Boolean(existing)
+    async getServicosAtivos(ids: string[]): Promise<Servico[]> {
+        if (ids.length === 0) return []
+        return banco<Servico>("servicos").whereIn("id", ids).andWhere({ ativo: true }).select("*")
     }
 
-    async create(dados: CriarAgendamento): Promise<Agendamento> {
+    /**
+     * Cria o agendamento numa transação. Antes de inserir, trava a agenda do
+     * barbeiro naquele dia (advisory lock do Postgres, liberado no fim da
+     * transação) e chama `validarAntesDeInserir`. Assim, dois pedidos ao mesmo
+     * tempo para o mesmo barbeiro/dia são processados um depois do outro, e o
+     * segundo já enxerga o agendamento do primeiro na checagem de conflito.
+     */
+    async create(
+        dados: CriarAgendamento,
+        validarAntesDeInserir?: (trx: Knex.Transaction) => Promise<void>
+    ): Promise<Agendamento> {
         const createdId = await banco.transaction(async (trx) => {
+            await trx.raw("SELECT pg_advisory_xact_lock(hashtext(?))", [
+                `agenda:${dados.barbeiro_id}:${dados.data}`,
+            ])
+
+            if (validarAntesDeInserir) {
+                await validarAntesDeInserir(trx)
+            }
+
             let servicosSelecionados: Servico[] = []
             let valorFinal = dados.valor ?? 0
 

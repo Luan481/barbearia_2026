@@ -13,7 +13,11 @@ import {
   useHorariosOcupados,
   useServicos,
 } from "../hooks/use-agendamentos";
-import { ehDataHoraPassada, obterHojeISO } from "../utils/formatadores";
+import {
+  calcularHorariosIndisponiveis,
+  ehDataHoraPassada,
+  obterHojeISO,
+} from "../utils/formatadores";
 import { BarraResumoAgendamento } from "../components/BarraResumoAgendamento";
 import { SecaoDataHorario } from "../components/SecaoDataHorario";
 import { SecaoSelecionarBarbeiro } from "../components/SecaoSelecionarBarbeiro";
@@ -60,11 +64,6 @@ export default function NovoAgendamentoPage() {
     error: erroMutacao,
   } = useCriarAgendamento();
 
-  const conjuntoOcupados = useMemo(
-    () => new Set(horariosOcupados),
-    [horariosOcupados]
-  );
-
   const servicosSelecionados = useMemo(
     () =>
       servicos.filter((servico) =>
@@ -89,6 +88,13 @@ export default function NovoAgendamentoPage() {
         0
       ),
     [servicosSelecionados]
+  );
+
+  // Um horário fica indisponível se o atendimento (com a duração dos
+  // serviços escolhidos) sobrepõe algum atendimento já marcado.
+  const conjuntoOcupados = useMemo(
+    () => calcularHorariosIndisponiveis(horariosOcupados, duracaoTotal),
+    [horariosOcupados, duracaoTotal]
   );
 
   function alternarServico(servicoId: string) {
