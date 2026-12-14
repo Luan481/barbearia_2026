@@ -1,24 +1,18 @@
 import { Request, Response } from "express"
 import { AuthReq } from "../middleware/authmiddleware"
 import { userService } from "../services/users.service"
-import { User, CriarUser, UserPublic, CriarClienteRapido } from "../types/usuarios"
+import { CriarUser, UserPublic, CriarClienteRapido } from "../types/usuarios"
 
 function isAdminUser(req: AuthReq): boolean {
     const tipo = req.user?.tipo?.toUpperCase()
     return tipo === "ADM" || tipo === "ADMIN"
 }
 
-class UsersController {
-    async getAll(req: Request, res: Response<User[] | { error: string }>): Promise<Response> {
-        try {
-            const users = await userService.getAll()
-            return res.status(200).json(users)
-        } catch (error) {
-            console.error(error)
-            return res.status(500).json({ error: "Erro ao buscar usuários" })
-        }
-    }
+function podeAcessarUsuario(req: AuthReq, id: string): boolean {
+    return isAdminUser(req) || req.user?.id === id
+}
 
+class UsersController {
     async getAllPublic(req: AuthReq, res: Response<UserPublic[] | { error: string }>): Promise<Response> {
         try {
             if (!isAdminUser(req)) {
@@ -52,8 +46,13 @@ class UsersController {
         }
     }
 
-    async create(req: Request<{}, {}, CriarUser>, res: Response<User | { error: string }>): Promise<Response> {
+    async create(req: Request<{}, {}, CriarUser>, res: Response<UserPublic | { error: string }>): Promise<Response> {
         try {
+            const { nome, email, senha } = req.body ?? {}
+            if (!nome?.trim() || !email?.trim() || !senha?.trim()) {
+                return res.status(400).json({ error: "Nome, e-mail e senha são obrigatórios." })
+            }
+
             const user = await userService.create(req.body)
             return res.status(201).json(user)
         } catch (error: any) {
@@ -120,9 +119,12 @@ class UsersController {
         }
     }
 
-    async getById(req: Request<{ id: string }>, res: Response<User | { error: string }>): Promise<Response> {
+    async getById(req: AuthReq, res: Response<UserPublic | { error: string }>): Promise<Response> {
         try {
-            const { id } = req.params
+            const { id } = req.params as { id: string }
+            if (!podeAcessarUsuario(req, id)) {
+                return res.status(403).json({ error: "Sem permissão para ver este usuário." })
+            }
             const user = await userService.getById(id)
             if (!user) {
                 return res.status(404).json({ error: "Usuário não encontrado" })
@@ -134,10 +136,21 @@ class UsersController {
         }
     }
 
-    async update(req: Request<{ id: string }, {}, Partial<CriarUser>>, res: Response<User | { error: string }>): Promise<Response> {
+    async update(req: AuthReq, res: Response<UserPublic | { error: string }>): Promise<Response> {
         try {
-            const { id } = req.params
-            const user = await userService.update(id, req.body)
+            const { id } = req.params as { id: string }
+            if (!podeAcessarUsuario(req, id)) {
+                return res.status(403).json({ error: "Sem permissão para alterar este usuário." })
+            }
+
+            const dados = { ...(req.body as Partial<CriarUser>) }
+            if (!isAdminUser(req)) {
+                // Só o administrador pode mudar perfil ou status de uma conta
+                delete dados.tipo
+                delete dados.ativo
+            }
+
+            const user = await userService.update(id, dados)
             if (!user) {
                 return res.status(404).json({ error: "Usuário não encontrado" })
             }
@@ -151,7 +164,7 @@ class UsersController {
         }
     }
 
-    async delete(req: Request<{ id: string }>, res: Response<User | { error: string }>): Promise<Response> {
+    async delete(req: Request<{ id: string }>, res: Response<UserPublic | { error: string }>): Promise<Response> {
         try {
             const { id } = req.params
             const user = await userService.delete(id)
@@ -168,7 +181,7 @@ class UsersController {
         }
     }
 
-    async ativar(req: Request<{ id: string }>, res: Response<User | { error: string }>): Promise<Response> {
+    async ativar(req: Request<{ id: string }>, res: Response<UserPublic | { error: string }>): Promise<Response> {
         try {
             const { id } = req.params
             const user = await userService.ativar(id)
@@ -182,7 +195,7 @@ class UsersController {
         }
     }
 
-    async inativar(req: Request<{ id: string }>, res: Response<User | { error: string }>): Promise<Response> {
+    async inativar(req: Request<{ id: string }>, res: Response<UserPublic | { error: string }>): Promise<Response> {
         try {
             const { id } = req.params
             const user = await userService.inativar(id)

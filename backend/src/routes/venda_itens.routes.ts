@@ -1,7 +1,10 @@
 import { Router } from "express"
 import { vendaItemController } from "../controller/venda_itens.controller"
+import { ensureStaff } from "../middleware/authmiddleware"
 
 export const vendaItemRouter = Router()
+
+vendaItemRouter.use(ensureStaff)
 
 vendaItemRouter.get("/", vendaItemController.getAll)
 vendaItemRouter.post("/", vendaItemController.create)

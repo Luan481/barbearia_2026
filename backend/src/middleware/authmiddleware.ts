@@ -46,3 +46,20 @@ export const ensureAuth = (
         return response.status(401).json({ message: "JWT invalido ou expirado" })
     }
 }
+
+export const ensureRole = (...tiposPermitidos: string[]) => {
+    const permitidos = tiposPermitidos.map((tipo) => tipo.toUpperCase())
+
+    return (request: AuthReq, response: Response, next: NextFunction) => {
+        const tipo = request.user?.tipo?.toUpperCase()
+
+        if (!tipo || !permitidos.includes(tipo)) {
+            return response.status(403).json({ error: "Acesso não permitido para este perfil." })
+        }
+
+        return next()
+    }
+}
+
+export const ensureAdmin = ensureRole("ADM", "ADMIN")
+export const ensureStaff = ensureRole("ADM", "ADMIN", "BARBEIRO")

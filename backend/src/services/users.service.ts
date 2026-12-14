@@ -6,11 +6,21 @@ import "dotenv/config"
 
 const saltRounds = Number(process.env.BCRYPT_SALTS) || 10
 
-class UserService {
-    async getAll(): Promise<User[]> {
-        return usersRepository.getAll()
-    }
+// Nunca devolver o hash da senha para fora do backend
+function semSenha(user: User): UserPublic {
+    const { senha: _senha, ...publico } = user
+    void _senha
+    return publico
+}
 
+function garantirEncontrado(user: User | undefined): UserPublic {
+    if (!user) {
+        throw new Error("Usuário não encontrado")
+    }
+    return semSenha(user)
+}
+
+class UserService {
     async getAllPublic(): Promise<UserPublic[]> {
         return usersRepository.getAllPublic()
     }
@@ -23,21 +33,24 @@ class UserService {
         return usersRepository.getByTipo("CLIENTE")
     }
 
-    async getById(id: string): Promise<User> {
-        const user = await usersRepository.getById(id)
-        if (!user) {
-            throw new Error("Usuário não encontrado")
-        }
-        return user
+    async getById(id: string): Promise<UserPublic> {
+        return garantirEncontrado(await usersRepository.getById(id))
     }
 
-    async create(dados: CriarUser): Promise<User> {
+    // Cadastro público: o perfil é sempre CLIENTE, independente do que vier na requisição
+    async create(dados: CriarUser): Promise<UserPublic> {
         const senhaHash = await bcrypt.hash(dados.senha, saltRounds)
 
-        return usersRepository.create({
-            ...dados,
+        const criado = await usersRepository.create({
+            nome: dados.nome,
+            email: dados.email,
             senha: senhaHash,
+            telefone: dados.telefone ?? null,
+            data_nascimento: dados.data_nascimento ?? dados.nascimento ?? null,
+            tipo: "CLIENTE",
+            ativo: true,
         })
+        return semSenha(criado)
     }
 
     async createQuickClient(dados: CriarClienteRapido): Promise<UserPublic> {
@@ -57,9 +70,7 @@ class UserService {
             ativo: true,
         })
 
-        const { senha: _senha, ...publico } = criado
-        void _senha
-        return publico
+        return semSenha(criado)
     }
 
     async createBarber(dados: {
@@ -78,46 +89,28 @@ class UserService {
             ativo: true,
         })
 
-        const { senha: _senha, ...publico } = criado
-        void _senha
-        return publico
+        return semSenha(criado)
     }
 
-    async update(id: string, dados: Partial<CriarUser>): Promise<User> {
-        let updatePayload = { ...dados }
+    async update(id: string, dados: Partial<CriarUser>): Promise<UserPublic> {
+        const updatePayload = { ...dados }
         if (dados.senha) {
             updatePayload.senha = await bcrypt.hash(dados.senha, saltRounds)
         }
 
-        const user = await usersRepository.update(id, updatePayload)
-        if (!user) {
-            throw new Error("Usuário não encontrado")
-        }
-        return user
+        return garantirEncontrado(await usersRepository.update(id, updatePayload))
     }
 
-    async delete(id: string): Promise<User> {
-        const user = await usersRepository.delete(id)
-        if (!user) {
-            throw new Error("Usuário não encontrado")
-        }
-        return user
+    async delete(id: string): Promise<UserPublic> {
+        return garantirEncontrado(await usersRepository.delete(id))
     }
 
-    async ativar(id: string): Promise<User> {
-        const user = await usersRepository.ativar(id)
-        if (!user) {
-            throw new Error("Usuário não encontrado")
-        }
-        return user
+    async ativar(id: string): Promise<UserPublic> {
+        return garantirEncontrado(await usersRepository.ativar(id))
     }
 
-    async inativar(id: string): Promise<User> {
-        const user = await usersRepository.inativar(id)
-        if (!user) {
-            throw new Error("Usuário não encontrado")
-        }
-        return user
+    async inativar(id: string): Promise<UserPublic> {
+        return garantirEncontrado(await usersRepository.inativar(id))
     }
 }
 
