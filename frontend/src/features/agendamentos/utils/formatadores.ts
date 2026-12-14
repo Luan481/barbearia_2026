@@ -1,16 +1,16 @@
-export const HORARIOS_PADRAO = [
-  "09:00",
-  "10:00",
-  "11:00",
-  "12:00",
-  "13:00",
-  "14:00",
-  "15:00",
-  "16:00",
-  "17:00",
-  "18:00",
-  "19:00",
-];
+// Grade de horários: de 30 em 30 minutos, das 09:00 às 19:30.
+// Mantenha em sincronia com a validação em backend/src/services/agendamentos.service.ts
+export const INTERVALO_HORARIOS_MIN = 30;
+const PRIMEIRO_HORARIO_MIN = 9 * 60;
+const ULTIMO_HORARIO_MIN = 19 * 60 + 30;
+
+export const HORARIOS_PADRAO: string[] = Array.from(
+  { length: (ULTIMO_HORARIO_MIN - PRIMEIRO_HORARIO_MIN) / INTERVALO_HORARIOS_MIN + 1 },
+  (_, i) => {
+    const minutos = PRIMEIRO_HORARIO_MIN + i * INTERVALO_HORARIOS_MIN;
+    return `${String(Math.floor(minutos / 60)).padStart(2, "0")}:${String(minutos % 60).padStart(2, "0")}`;
+  }
+);
 
 export const NOMES_MESES = [
   "Janeiro",
@@ -76,8 +76,8 @@ export function formatarDataBR(dataISO: string): string {
   return `${dia}/${mes}/${ano}`;
 }
 
-// Duração assumida quando nenhum serviço foi escolhido ainda (intervalo entre horários).
-export const DURACAO_PADRAO_MIN = 60;
+// Duração assumida quando nenhum serviço foi escolhido ainda (igual ao intervalo da grade).
+export const DURACAO_PADRAO_MIN = INTERVALO_HORARIOS_MIN;
 
 function paraMinutos(hora: string): number {
   const [h, m] = hora.slice(0, 5).split(":").map(Number);

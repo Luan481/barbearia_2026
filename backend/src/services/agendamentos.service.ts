@@ -8,9 +8,25 @@ import {
     IntervaloOcupado,
 } from "../types/agendamentos"
 
+// Grade de horários: de 30 em 30 minutos, das 09:00 às 19:30.
+// Mantenha em sincronia com HORARIOS_PADRAO no frontend (utils/formatadores.ts).
+const INTERVALO_HORARIOS_MIN = 30
+const PRIMEIRO_HORARIO_MIN = 9 * 60
+const ULTIMO_HORARIO_MIN = 19 * 60 + 30
+
 // Duração usada quando não há serviços (ex.: horário bloqueado manualmente),
-// igual ao intervalo entre os horários oferecidos no frontend.
-const DURACAO_PADRAO_MIN = 60
+// igual ao intervalo da grade.
+const DURACAO_PADRAO_MIN = INTERVALO_HORARIOS_MIN
+
+function horarioNaGrade(hora: string): boolean {
+    if (!/^\d{2}:\d{2}/.test(hora)) return false
+    const minutos = paraMinutos(hora)
+    return (
+        minutos >= PRIMEIRO_HORARIO_MIN &&
+        minutos <= ULTIMO_HORARIO_MIN &&
+        (minutos - PRIMEIRO_HORARIO_MIN) % INTERVALO_HORARIOS_MIN === 0
+    )
+}
 
 function criarErro(nome: string, mensagem: string): Error {
     const err = new Error(mensagem)
@@ -84,6 +100,13 @@ class AgendamentoService {
     }
 
     async create(dados: CriarAgendamento): Promise<Agendamento> {
+        if (!horarioNaGrade(dados.hora)) {
+            throw criarErro(
+                "ValidationError",
+                "Horário inválido. Escolha um horário entre 09:00 e 19:30, de 30 em 30 minutos."
+            )
+        }
+
         if (isPastDateTime(dados.data, dados.hora)) {
             throw criarErro("ValidationError", "Só é possível agendar para horários posteriores ao atual.")
         }
