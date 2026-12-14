@@ -141,3 +141,25 @@ A API será iniciada por padrão em `http://localhost:3000`.
 
 admin@forja.com
 admin123
+
+---
+
+## Backup automático do banco
+
+O `docker-compose up -d` também sobe o serviço `backup`, que gera um dump compactado do banco na pasta `backups/` (fora do git) assim que inicia e depois uma vez a cada 24h. Arquivos com mais de 7 dias são apagados.
+
+Para mudar o intervalo ou a retenção, defina no `.env` da raiz:
+
+```env
+BACKUP_INTERVAL_SECONDS=86400
+BACKUP_RETENTION_DAYS=7
+```
+
+- **Ver os logs do backup:**
+  ```bash
+  docker-compose logs -f backup
+  ```
+- **Restaurar um backup:**
+  ```bash
+  gunzip -c backups/<arquivo>.sql.gz | docker exec -i barbearia_postgres psql -U postgres -d barbearia
+  ```
