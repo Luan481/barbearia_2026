@@ -116,6 +116,31 @@ A API será iniciada por padrão em `http://localhost:3000`.
 
 ---
 
+### 6. Rodar o frontend e a landing page
+
+Cada um em um terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+```bash
+cd landing-page
+npm install
+npm run dev
+```
+
+| Aplicação    | Endereço                |
+| ------------ | ----------------------- |
+| Frontend     | `http://localhost:5173` |
+| Landing page | `http://localhost:5174` |
+
+O botão **Entrar** da landing page leva para a tela de login do frontend. Para apontar para outro endereço (por exemplo, em produção), copie `landing-page/.env.example` para `landing-page/.env` e altere `VITE_APP_URL` antes do build.
+
+---
+
 ## Comandos úteis do Docker
 
 - **Ver logs do banco:**

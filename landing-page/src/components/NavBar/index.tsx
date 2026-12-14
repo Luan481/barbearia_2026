@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import Button from '../Buttons'
 import Logo from '../Logo'
+import { LOGIN_URL } from '../../config/links'
 
 const links = [
   { text: 'Início', href: '#inicio' },
@@ -22,7 +23,7 @@ export default function NavBar() {
             <a key={link.href} href={link.href} className="hover:text-[#a94827]">{link.text}</a>
           ))}
         </nav>
-        <div className="hidden md:block"><Button text="Ver horários" link="#agendar" variant="dark" /></div>
+        <div className="hidden md:block"><Button text="Entrar" link={LOGIN_URL} variant="dark" /></div>
         <button
           type="button"
           className="rounded-full border border-[#ded8cf] p-3 md:hidden"
@@ -39,7 +40,7 @@ export default function NavBar() {
           {links.map((link) => (
             <a key={link.href} href={link.href} className="rounded-lg py-3 hover:text-[#a94827]" onClick={() => setMenuAberto(false)}>{link.text}</a>
           ))}
-          <a href="#agendar" className="rounded-full bg-[#302a25] px-6 py-3 text-center font-semibold text-white" onClick={() => setMenuAberto(false)}>Ver horários</a>
+          <a href={LOGIN_URL} className="rounded-full bg-[#302a25] px-6 py-3 text-center font-semibold text-white" onClick={() => setMenuAberto(false)}>Entrar</a>
         </nav>
       )}
     </header>
