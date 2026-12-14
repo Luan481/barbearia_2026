@@ -1,18 +1,18 @@
-import { Calendar, Clock } from "lucide-react";
+import { Calendar, Clock } from "lucide-react"
 
 import {
   HORARIOS_PADRAO,
   ehDataHoraPassada,
   obterHojeISO,
-} from "../utils/formatadores";
+} from "../utils/formatadores"
 
 interface SecaoDataHorarioProps {
-  data: string;
-  hora: string;
-  conjuntoOcupados: Set<string>;
-  carregandoHorarios: boolean;
-  aoAlterarData: (data: string) => void;
-  aoSelecionarHora: (hora: string) => void;
+  data: string
+  hora: string
+  conjuntoOcupados: Set<string>
+  carregandoHorarios: boolean
+  aoAlterarData: (data: string) => void
+  aoSelecionarHora: (hora: string) => void
 }
 
 export function SecaoDataHorario({
@@ -26,7 +26,7 @@ export function SecaoDataHorario({
   const semHorariosRestantes = HORARIOS_PADRAO.every(
     (horario) =>
       conjuntoOcupados.has(horario) || ehDataHoraPassada(data, horario)
-  );
+  )
 
   return (
     <section className="bg-white rounded-3xl p-6 border border-[#ded8cf] shadow-xs">
@@ -66,10 +66,10 @@ export function SecaoDataHorario({
 
           <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
             {HORARIOS_PADRAO.map((horario) => {
-              const estaOcupado = conjuntoOcupados.has(horario);
-              const jaPassou = ehDataHoraPassada(data, horario);
-              const indisponivel = estaOcupado || jaPassou;
-              const selecionado = hora === horario;
+              const estaOcupado = conjuntoOcupados.has(horario)
+              const jaPassou = ehDataHoraPassada(data, horario)
+              const indisponivel = estaOcupado || jaPassou
+              const selecionado = hora === horario
 
               return (
                 <button
@@ -95,7 +95,7 @@ export function SecaoDataHorario({
                   <Clock size={12} />
                   <span>{horario}</span>
                 </button>
-              );
+              )
             })}
           </div>
 
@@ -107,5 +107,5 @@ export function SecaoDataHorario({
         </div>
       </div>
     </section>
-  );
+  )
 }

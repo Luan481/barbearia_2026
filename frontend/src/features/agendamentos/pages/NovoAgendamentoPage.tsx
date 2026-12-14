@@ -1,68 +1,68 @@
-import { useMemo, useState } from "react";
-import type { FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { isAxiosError } from "axios";
-import { ArrowLeft } from "lucide-react";
+import { useMemo, useState } from "react"
+import type { FormEvent } from "react"
+import { Link, useNavigate } from "react-router-dom"
+import { isAxiosError } from "axios"
+import { ArrowLeft } from "lucide-react"
 
-import { CabecalhoApp } from "../../../components/CabecalhoApp";
-import { useAuth } from "../../auth";
+import { CabecalhoApp } from "../../../components/CabecalhoApp"
+import { useAuth } from "../../auth"
 import {
   useBarbeiros,
   useClientes,
   useCriarAgendamento,
   useHorariosOcupados,
   useServicos,
-} from "../hooks/use-agendamentos";
+} from "../hooks/use-agendamentos"
 import {
   calcularHorariosIndisponiveis,
   ehDataHoraPassada,
   obterHojeISO,
-} from "../utils/formatadores";
-import { BarraResumoAgendamento } from "../components/BarraResumoAgendamento";
-import { SecaoDataHorario } from "../components/SecaoDataHorario";
-import { SecaoSelecionarBarbeiro } from "../components/SecaoSelecionarBarbeiro";
-import { SecaoSelecionarCliente } from "../components/SecaoSelecionarCliente";
-import { SecaoSelecionarServicos } from "../components/SecaoSelecionarServicos";
+} from "../utils/formatadores"
+import { BarraResumoAgendamento } from "../components/BarraResumoAgendamento"
+import { SecaoDataHorario } from "../components/SecaoDataHorario"
+import { SecaoSelecionarBarbeiro } from "../components/SecaoSelecionarBarbeiro"
+import { SecaoSelecionarCliente } from "../components/SecaoSelecionarCliente"
+import { SecaoSelecionarServicos } from "../components/SecaoSelecionarServicos"
 
 export default function NovoAgendamentoPage() {
-  const { session } = useAuth();
-  const navigate = useNavigate();
-  const tipoUsuario = session?.tipo?.toUpperCase();
+  const { session } = useAuth()
+  const navigate = useNavigate()
+  const tipoUsuario = session?.tipo?.toUpperCase()
   const ehBarbeiro =
     tipoUsuario === "BARBEIRO" ||
     tipoUsuario === "ADM" ||
-    tipoUsuario === "ADMIN";
+    tipoUsuario === "ADMIN"
 
-  const [clienteSelecionadoId, setClienteSelecionadoId] = useState("");
+  const [clienteSelecionadoId, setClienteSelecionadoId] = useState("")
   const [barbeiroSelecionadoId, setBarbeiroSelecionadoId] = useState(() =>
     tipoUsuario === "BARBEIRO" && session?.id ? session.id : ""
-  );
+  )
   const [servicosSelecionadosIds, setServicosSelecionadosIds] = useState<
     string[]
-  >([]);
-  const [data, setData] = useState(obterHojeISO);
-  const [hora, setHora] = useState("");
-  const [erroFormulario, setErroFormulario] = useState<string | null>(null);
+  >([])
+  const [data, setData] = useState(obterHojeISO)
+  const [hora, setHora] = useState("")
+  const [erroFormulario, setErroFormulario] = useState<string | null>(null)
 
   const { data: barbeiros = [], isLoading: carregandoBarbeiros } =
-    useBarbeiros();
-  const { data: servicos = [], isLoading: carregandoServicos } = useServicos();
+    useBarbeiros()
+  const { data: servicos = [], isLoading: carregandoServicos } = useServicos()
   const { data: clientes = [], isLoading: carregandoClientes } =
-    useClientes(ehBarbeiro);
+    useClientes(ehBarbeiro)
 
-  const barbeiroAtivoId = barbeiroSelecionadoId || barbeiros[0]?.id || "";
+  const barbeiroAtivoId = barbeiroSelecionadoId || barbeiros[0]?.id || ""
   const clienteAtivoId = ehBarbeiro
     ? clienteSelecionadoId || clientes[0]?.id || ""
-    : session?.id || "";
+    : session?.id || ""
 
   const { data: horariosOcupados = [], isFetching: carregandoHorarios } =
-    useHorariosOcupados(barbeiroAtivoId, data);
+    useHorariosOcupados(barbeiroAtivoId, data)
 
   const {
     mutate: criarAgendamento,
     isPending,
     error: erroMutacao,
-  } = useCriarAgendamento();
+  } = useCriarAgendamento()
 
   const servicosSelecionados = useMemo(
     () =>
@@ -70,7 +70,7 @@ export default function NovoAgendamentoPage() {
         servicosSelecionadosIds.includes(servico.id)
       ),
     [servicos, servicosSelecionadosIds]
-  );
+  )
 
   const precoTotal = useMemo(
     () =>
@@ -79,7 +79,7 @@ export default function NovoAgendamentoPage() {
         0
       ),
     [servicosSelecionados]
-  );
+  )
 
   const duracaoTotal = useMemo(
     () =>
@@ -88,50 +88,48 @@ export default function NovoAgendamentoPage() {
         0
       ),
     [servicosSelecionados]
-  );
+  )
 
-  // Um horário fica indisponível se o atendimento (com a duração dos
-  // serviços escolhidos) sobrepõe algum atendimento já marcado.
   const conjuntoOcupados = useMemo(
     () => calcularHorariosIndisponiveis(horariosOcupados, duracaoTotal),
     [horariosOcupados, duracaoTotal]
-  );
+  )
 
   function alternarServico(servicoId: string) {
     setServicosSelecionadosIds((prev) =>
       prev.includes(servicoId)
         ? prev.filter((id) => id !== servicoId)
         : [...prev, servicoId]
-    );
+    )
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setErroFormulario(null);
+    event.preventDefault()
+    setErroFormulario(null)
 
     if (!barbeiroAtivoId) {
-      setErroFormulario("Selecione um barbeiro.");
-      return;
+      setErroFormulario("Selecione um barbeiro.")
+      return
     }
     if (ehBarbeiro && !clienteAtivoId) {
-      setErroFormulario("Selecione um cliente.");
-      return;
+      setErroFormulario("Selecione um cliente.")
+      return
     }
     if (servicosSelecionadosIds.length === 0) {
-      setErroFormulario("Selecione pelo menos um serviço.");
-      return;
+      setErroFormulario("Selecione pelo menos um serviço.")
+      return
     }
     if (!data || !hora) {
-      setErroFormulario("Escolha a data e o horário do corte.");
-      return;
+      setErroFormulario("Escolha a data e o horário do corte.")
+      return
     }
     if (ehDataHoraPassada(data, hora)) {
-      setErroFormulario("Escolha um horário posterior ao momento atual.");
-      return;
+      setErroFormulario("Escolha um horário posterior ao momento atual.")
+      return
     }
     if (conjuntoOcupados.has(hora)) {
-      setErroFormulario("Este horário já está ocupado. Escolha outro.");
-      return;
+      setErroFormulario("Este horário já está ocupado. Escolha outro.")
+      return
     }
 
     criarAgendamento(
@@ -146,10 +144,10 @@ export default function NovoAgendamentoPage() {
       {
         onSuccess: () => navigate("/"),
       }
-    );
+    )
   }
 
-  const mensagemErroApi = isAxiosError<{ error?: string; message?: string }>(
+  const mensagemErroApi = isAxiosError<{ error?: string, message?: string }>(
     erroMutacao
   )
     ? erroMutacao.response?.data?.error ??
@@ -157,9 +155,9 @@ export default function NovoAgendamentoPage() {
       "Não foi possível concluir o agendamento."
     : erroMutacao
     ? "Não foi possível concluir o agendamento."
-    : null;
+    : null
 
-  const erroExibido = erroFormulario ?? mensagemErroApi;
+  const erroExibido = erroFormulario ?? mensagemErroApi
 
   return (
     <div className="min-h-screen bg-[#f5f2ec] text-[#302a25] flex flex-col">
@@ -202,8 +200,8 @@ export default function NovoAgendamentoPage() {
             carregando={carregandoBarbeiros}
             barbeiroSelecionadoId={barbeiroAtivoId}
             aoSelecionarBarbeiro={(barbeiroId) => {
-              setBarbeiroSelecionadoId(barbeiroId);
-              setHora("");
+              setBarbeiroSelecionadoId(barbeiroId)
+              setHora("")
             }}
           />
 
@@ -220,8 +218,8 @@ export default function NovoAgendamentoPage() {
             conjuntoOcupados={conjuntoOcupados}
             carregandoHorarios={carregandoHorarios}
             aoAlterarData={(novaData) => {
-              setData(novaData);
-              setHora("");
+              setData(novaData)
+              setHora("")
             }}
             aoSelecionarHora={setHora}
           />
@@ -240,5 +238,5 @@ export default function NovoAgendamentoPage() {
         </form>
       </main>
     </div>
-  );
+  )
 }

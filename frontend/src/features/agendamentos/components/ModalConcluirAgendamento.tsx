@@ -1,22 +1,22 @@
-import { useMemo, useState } from "react";
-import { isAxiosError } from "axios";
-import { Check, Package, X } from "lucide-react";
+import { useMemo, useState } from "react"
+import { isAxiosError } from "axios"
+import { Check, Package, X } from "lucide-react"
 
-import type { Agendamento } from "../types/agendamento.types";
+import type { Agendamento } from "../types/agendamento.types"
 import {
   useConcluirAgendamento,
   useProdutos,
-} from "../hooks/use-agendamentos";
+} from "../hooks/use-agendamentos"
 import {
   formatarDataBR,
   formatarMoeda,
   normalizarHora,
-} from "../utils/formatadores";
-import { LinhaQuantidadeProduto } from "./LinhaQuantidadeProduto";
+} from "../utils/formatadores"
+import { LinhaQuantidadeProduto } from "./LinhaQuantidadeProduto"
 
 interface ModalConcluirAgendamentoProps {
-  agendamento: Agendamento;
-  aoFechar: () => void;
+  agendamento: Agendamento
+  aoFechar: () => void
 }
 
 const FORMAS_PAGAMENTO = [
@@ -24,22 +24,22 @@ const FORMAS_PAGAMENTO = [
   "Pix",
   "Cartão de Débito",
   "Cartão de Crédito",
-];
+]
 
 export function ModalConcluirAgendamento({
   agendamento,
   aoFechar,
 }: ModalConcluirAgendamentoProps) {
-  const [quantidades, setQuantidades] = useState<Record<string, number>>({});
-  const [formaPagamento, setFormaPagamento] = useState("Pix");
+  const [quantidades, setQuantidades] = useState<Record<string, number>>({})
+  const [formaPagamento, setFormaPagamento] = useState("Pix")
 
-  const { data: produtos = [], isLoading: carregandoProdutos } = useProdutos();
-  const { mutate: concluir, isPending, error } = useConcluirAgendamento();
+  const { data: produtos = [], isLoading: carregandoProdutos } = useProdutos()
+  const { mutate: concluir, isPending, error } = useConcluirAgendamento()
 
   const produtosDisponiveis = useMemo(
     () => produtos.filter((produto) => Number(produto.estoque) > 0),
     [produtos]
-  );
+  )
 
   const itensSelecionados = useMemo(
     () =>
@@ -50,7 +50,7 @@ export function ModalConcluirAgendamento({
         }))
         .filter((entrada) => entrada.quantidade > 0),
     [produtosDisponiveis, quantidades]
-  );
+  )
 
   const totalProdutos = useMemo(
     () =>
@@ -60,16 +60,16 @@ export function ModalConcluirAgendamento({
         0
       ),
     [itensSelecionados]
-  );
+  )
 
   const quantidadeProdutos = useMemo(
     () =>
       itensSelecionados.reduce((soma, entrada) => soma + entrada.quantidade, 0),
     [itensSelecionados]
-  );
+  )
 
-  const valorBase = Number(agendamento.valor || 0);
-  const totalFinal = valorBase + totalProdutos;
+  const valorBase = Number(agendamento.valor || 0)
+  const totalFinal = valorBase + totalProdutos
 
   function atualizarQuantidade(
     produtoId: string,
@@ -77,10 +77,10 @@ export function ModalConcluirAgendamento({
     estoqueMaximo: number
   ) {
     setQuantidades((prev) => {
-      const atual = prev[produtoId] ?? 0;
-      const proximo = Math.max(0, Math.min(estoqueMaximo, atual + delta));
-      return { ...prev, [produtoId]: proximo };
-    });
+      const atual = prev[produtoId] ?? 0
+      const proximo = Math.max(0, Math.min(estoqueMaximo, atual + delta))
+      return { ...prev, [produtoId]: proximo }
+    })
   }
 
   function handleConfirmar() {
@@ -97,16 +97,16 @@ export function ModalConcluirAgendamento({
         },
       },
       { onSuccess: aoFechar }
-    );
+    )
   }
 
-  const mensagemErro = isAxiosError<{ error?: string; message?: string }>(error)
+  const mensagemErro = isAxiosError<{ error?: string, message?: string }>(error)
     ? error.response?.data?.error ??
       error.response?.data?.message ??
       "Erro ao concluir agendamento."
     : error
     ? "Erro ao concluir agendamento."
-    : null;
+    : null
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
@@ -256,5 +256,5 @@ export function ModalConcluirAgendamento({
         </div>
       </div>
     </div>
-  );
+  )
 }

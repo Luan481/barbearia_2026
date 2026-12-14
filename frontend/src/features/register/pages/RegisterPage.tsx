@@ -1,35 +1,35 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import type { FormEvent } from "react";
-import { Eye, EyeOff } from "lucide-react";
-import { isAxiosError } from "axios";
+import { useState } from "react"
+import { Link } from "react-router-dom"
+import type { FormEvent } from "react"
+import { Eye, EyeOff } from "lucide-react"
+import { isAxiosError } from "axios"
 
-import { LogoMarca } from "../../../components/LogoMarca";
-import { useRegister } from "../hooks/use-register";
+import { LogoMarca } from "../../../components/LogoMarca"
+import { useRegister } from "../hooks/use-register"
 
 export default function RegisterPage() {
-  const [nome, setNome] = useState("");
-  const [email, setEmail] = useState("");
-  const [telefone, setTelefone] = useState("");
-  const [senha, setSenha] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [nome, setNome] = useState("")
+  const [email, setEmail] = useState("")
+  const [telefone, setTelefone] = useState("")
+  const [senha, setSenha] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
 
-  const { mutate: register, isPending, error } = useRegister();
+  const { mutate: register, isPending, error } = useRegister()
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+    event.preventDefault()
     register({
       nome: nome.trim(),
       email: email.trim(),
       telefone: telefone.trim() || undefined,
       senha,
       tipo: "cliente",
-    });
+    })
   }
 
-  const errorMessage = isAxiosError<{ error?: string; message?: string }>(error)
+  const errorMessage = isAxiosError<{ error?: string, message?: string }>(error)
     ? error.response?.data?.error ?? error.response?.data?.message ?? "Não foi possível criar a conta. Tente novamente."
-    : error ? "Não foi possível criar a conta. Tente novamente." : null;
+    : error ? "Não foi possível criar a conta. Tente novamente." : null
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-4 py-8 bg-[#f5f2ec] text-[#302a25]">
@@ -155,5 +155,5 @@ export default function RegisterPage() {
         </Link>
       </div>
     </div>
-  );
+  )
 }

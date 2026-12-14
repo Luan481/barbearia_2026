@@ -1,14 +1,14 @@
-import { Calendar, CheckCircle2, Clock, Package } from "lucide-react";
+import { Calendar, CheckCircle2, Clock, Package } from "lucide-react"
 
-import { formatarMoeda } from "../utils/formatadores";
-import { CartaoEstatistica } from "./CartaoEstatistica";
+import { formatarMoeda } from "../utils/formatadores"
+import { CartaoEstatistica } from "./CartaoEstatistica"
 
 interface MetricasBarbeiroProps {
-  cortesHoje: number;
-  agendados: number;
-  concluidos: number;
-  totalItensVendidos: number;
-  valorTotalVendas: number;
+  cortesHoje: number
+  agendados: number
+  concluidos: number
+  totalItensVendidos: number
+  valorTotalVendas: number
 }
 
 export function MetricasBarbeiro({
@@ -48,5 +48,5 @@ export function MetricasBarbeiro({
         classeFundoIcone="bg-[#f7e3da] text-[#a94827]"
       />
     </div>
-  );
+  )
 }

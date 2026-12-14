@@ -1,12 +1,12 @@
-import { Check, User } from "lucide-react";
+import { Check, User } from "lucide-react"
 
-import type { OpcaoUsuario } from "../types/agendamento.types";
+import type { OpcaoUsuario } from "../types/agendamento.types"
 
 interface SecaoSelecionarBarbeiroProps {
-  barbeiros: OpcaoUsuario[];
-  carregando: boolean;
-  barbeiroSelecionadoId: string;
-  aoSelecionarBarbeiro: (barbeiroId: string) => void;
+  barbeiros: OpcaoUsuario[]
+  carregando: boolean
+  barbeiroSelecionadoId: string
+  aoSelecionarBarbeiro: (barbeiroId: string) => void
 }
 
 export function SecaoSelecionarBarbeiro({
@@ -31,7 +31,7 @@ export function SecaoSelecionarBarbeiro({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
           {barbeiros.map((barbeiro) => {
-            const selecionado = barbeiroSelecionadoId === barbeiro.id;
+            const selecionado = barbeiroSelecionadoId === barbeiro.id
             return (
               <button
                 key={barbeiro.id}
@@ -57,10 +57,10 @@ export function SecaoSelecionarBarbeiro({
                   </p>
                 )}
               </button>
-            );
+            )
           })}
         </div>
       )}
     </section>
-  );
+  )
 }

@@ -1,30 +1,30 @@
-import { useState } from "react";
-import { isAxiosError } from "axios";
+import { useState } from "react"
+import { isAxiosError } from "axios"
 
-import type { OpcaoUsuario } from "../types/agendamento.types";
-import { useCriarClienteRapido } from "../hooks/use-agendamentos";
+import type { OpcaoUsuario } from "../types/agendamento.types"
+import { useCriarClienteRapido } from "../hooks/use-agendamentos"
 
 interface FormularioClienteRapidoProps {
-  aoCriar: (cliente: OpcaoUsuario) => void;
+  aoCriar: (cliente: OpcaoUsuario) => void
 }
 
 export function FormularioClienteRapido({
   aoCriar,
 }: FormularioClienteRapidoProps) {
-  const [nome, setNome] = useState("");
-  const [telefone, setTelefone] = useState("");
-  const [email, setEmail] = useState("");
-  const [senha, setSenha] = useState("");
-  const [mensagemErro, setMensagemErro] = useState<string | null>(null);
+  const [nome, setNome] = useState("")
+  const [telefone, setTelefone] = useState("")
+  const [email, setEmail] = useState("")
+  const [senha, setSenha] = useState("")
+  const [mensagemErro, setMensagemErro] = useState<string | null>(null)
 
-  const { mutate: criarClienteRapido, isPending } = useCriarClienteRapido();
+  const { mutate: criarClienteRapido, isPending } = useCriarClienteRapido()
 
   function handleSalvar() {
-    setMensagemErro(null);
+    setMensagemErro(null)
 
     if (!nome.trim()) {
-      setMensagemErro("Informe o nome do cliente.");
-      return;
+      setMensagemErro("Informe o nome do cliente.")
+      return
     }
 
     criarClienteRapido(
@@ -36,24 +36,24 @@ export function FormularioClienteRapido({
       },
       {
         onSuccess: (criado) => {
-          setNome("");
-          setTelefone("");
-          setEmail("");
-          setSenha("");
-          aoCriar(criado);
+          setNome("")
+          setTelefone("")
+          setEmail("")
+          setSenha("")
+          aoCriar(criado)
         },
         onError: (err) => {
-          const mensagem = isAxiosError<{ error?: string; message?: string }>(
+          const mensagem = isAxiosError<{ error?: string, message?: string }>(
             err
           )
             ? err.response?.data?.error ??
               err.response?.data?.message ??
               "Não foi possível cadastrar o cliente."
-            : "Não foi possível cadastrar o cliente.";
-          setMensagemErro(mensagem);
+            : "Não foi possível cadastrar o cliente."
+          setMensagemErro(mensagem)
         },
       }
-    );
+    )
   }
 
   return (
@@ -149,5 +149,5 @@ export function FormularioClienteRapido({
         </button>
       </div>
     </div>
-  );
+  )
 }

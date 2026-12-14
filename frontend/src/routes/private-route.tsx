@@ -1,12 +1,12 @@
-import { Navigate, Outlet } from "react-router-dom";
-import { useAuth } from "../features/auth";
+import { Navigate, Outlet } from "react-router-dom"
+import { useAuth } from "../features/auth"
 
 export function PrivateRoute() {
-  const { session } = useAuth();
+  const { session } = useAuth()
 
   if (!session) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" replace />
   }
 
-  return <Outlet />;
+  return <Outlet />
 }

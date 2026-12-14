@@ -1,34 +1,34 @@
-import { Check, Clock, Phone, Scissors, User, X } from "lucide-react";
+import { Check, Clock, Phone, Scissors, User, X } from "lucide-react"
 
-import type { Agendamento } from "../types/agendamento.types";
-import { formatarMoeda, normalizarHora } from "../utils/formatadores";
+import type { Agendamento } from "../types/agendamento.types"
+import { formatarMoeda, normalizarHora } from "../utils/formatadores"
 
 interface CartaoAgendamentoProps {
-  agendamento: Agendamento;
-  ehBarbeiro: boolean;
-  aoCancelar?: (id: string) => void;
-  aoConcluir?: (agendamento: Agendamento) => void;
-  atualizando?: boolean;
+  agendamento: Agendamento
+  ehBarbeiro: boolean
+  aoCancelar?: (id: string) => void
+  aoConcluir?: (agendamento: Agendamento) => void
+  atualizando?: boolean
 }
 
 function obterBadgeStatus(status: string) {
-  const maiusculo = status.toUpperCase();
+  const maiusculo = status.toUpperCase()
   if (maiusculo === "CONCLUIDO") {
     return {
       rotulo: "Concluído",
       classes: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    };
+    }
   }
   if (maiusculo === "CANCELADO") {
     return {
       rotulo: "Cancelado",
       classes: "bg-red-50 text-red-700 border-red-200",
-    };
+    }
   }
   return {
     rotulo: "Agendado",
     classes: "bg-[#faf8f5] text-[#ce6a43] border-[#ce6a43]/30",
-  };
+  }
 }
 
 export function CartaoAgendamento({
@@ -38,8 +38,8 @@ export function CartaoAgendamento({
   aoConcluir,
   atualizando = false,
 }: CartaoAgendamentoProps) {
-  const badge = obterBadgeStatus(agendamento.status);
-  const estaAgendado = agendamento.status.toUpperCase() === "AGENDADO";
+  const badge = obterBadgeStatus(agendamento.status)
+  const estaAgendado = agendamento.status.toUpperCase() === "AGENDADO"
 
   return (
     <div className="rounded-2xl border border-[#ded8cf] bg-[#faf8f5] p-4 flex flex-col gap-3">
@@ -128,5 +128,5 @@ export function CartaoAgendamento({
         </div>
       )}
     </div>
-  );
+  )
 }

@@ -1,11 +1,11 @@
-import { Pencil, Power, Trash2 } from "lucide-react";
+import { Pencil, Power, Trash2 } from "lucide-react"
 
 interface BotoesAcaoLinhaProps {
-  ativo: boolean;
-  desabilitado?: boolean;
-  aoEditar?: () => void;
-  aoAlternarStatus: () => void;
-  aoExcluir: () => void;
+  ativo: boolean
+  desabilitado?: boolean
+  aoEditar?: () => void
+  aoAlternarStatus: () => void
+  aoExcluir: () => void
 }
 
 export function BotoesAcaoLinha({
@@ -51,5 +51,5 @@ export function BotoesAcaoLinha({
         <Trash2 size={14} />
       </button>
     </div>
-  );
+  )
 }

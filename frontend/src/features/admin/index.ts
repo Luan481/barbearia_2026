@@ -1,1 +1,1 @@
-export { PainelAdm } from "./components/PainelAdm";
+export { PainelAdm } from "./components/PainelAdm"

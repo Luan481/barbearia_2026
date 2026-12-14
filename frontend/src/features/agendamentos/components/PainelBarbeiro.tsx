@@ -1,81 +1,81 @@
-import { useMemo, useState } from "react";
-import { Scissors } from "lucide-react";
+import { useMemo, useState } from "react"
+import { Scissors } from "lucide-react"
 
-import type { Session } from "../../auth/types/auth.types";
-import type { Agendamento } from "../types/agendamento.types";
+import type { Session } from "../../auth/types/auth.types"
+import type { Agendamento } from "../types/agendamento.types"
 import {
   useAgendamentos,
   useAtualizarStatusAgendamento,
   useItensVenda,
-} from "../hooks/use-agendamentos";
-import { calcularResumoFinanceiro } from "../utils/financeiro";
-import { normalizarData, obterHojeISO } from "../utils/formatadores";
-import { BannerBoasVindas } from "./BannerBoasVindas";
-import { CalendarioAgendamentos } from "./CalendarioAgendamentos";
-import { CartaoLucro, type PeriodoLucro } from "./CartaoLucro";
-import { FeedbackConsulta } from "./FeedbackConsulta";
-import { FiltroEscopoBarbeiro } from "./FiltroEscopoBarbeiro";
-import { MetricasBarbeiro } from "./MetricasBarbeiro";
-import { ModalConcluirAgendamento } from "./ModalConcluirAgendamento";
+} from "../hooks/use-agendamentos"
+import { calcularResumoFinanceiro } from "../utils/financeiro"
+import { normalizarData, obterHojeISO } from "../utils/formatadores"
+import { BannerBoasVindas } from "./BannerBoasVindas"
+import { CalendarioAgendamentos } from "./CalendarioAgendamentos"
+import { CartaoLucro, type PeriodoLucro } from "./CartaoLucro"
+import { FeedbackConsulta } from "./FeedbackConsulta"
+import { FiltroEscopoBarbeiro } from "./FiltroEscopoBarbeiro"
+import { MetricasBarbeiro } from "./MetricasBarbeiro"
+import { ModalConcluirAgendamento } from "./ModalConcluirAgendamento"
 
 interface PainelBarbeiroProps {
-  sessao: Session;
+  sessao: Session
 }
 
 export function PainelBarbeiro({ sessao }: PainelBarbeiroProps) {
-  const [dataSelecionada, setDataSelecionada] = useState(obterHojeISO);
-  const [apenasMeus, setApenasMeus] = useState(false);
-  const [periodoLucro, setPeriodoLucro] = useState<PeriodoLucro>("diario");
+  const [dataSelecionada, setDataSelecionada] = useState(obterHojeISO)
+  const [apenasMeus, setApenasMeus] = useState(false)
+  const [periodoLucro, setPeriodoLucro] = useState<PeriodoLucro>("diario")
   const [agendamentoConcluindo, setAgendamentoConcluindo] =
-    useState<Agendamento | null>(null);
+    useState<Agendamento | null>(null)
 
-  const { data: agendamentos = [], isLoading, isError } = useAgendamentos();
-  const { data: itensVenda = [] } = useItensVenda();
+  const { data: agendamentos = [], isLoading, isError } = useAgendamentos()
+  const { data: itensVenda = [] } = useItensVenda()
   const { mutate: atualizarStatus, isPending: atualizando } =
-    useAtualizarStatusAgendamento();
+    useAtualizarStatusAgendamento()
 
   const agendamentosVisiveis = useMemo(() => {
-    if (!apenasMeus || !sessao.id) return agendamentos;
-    return agendamentos.filter((item) => item.barbeiro_id === sessao.id);
-  }, [agendamentos, apenasMeus, sessao.id]);
+    if (!apenasMeus || !sessao.id) return agendamentos
+    return agendamentos.filter((item) => item.barbeiro_id === sessao.id)
+  }, [agendamentos, apenasMeus, sessao.id])
 
-  const hojeISO = obterHojeISO();
+  const hojeISO = obterHojeISO()
 
   const estatisticas = useMemo(() => {
-    let cortesHoje = 0;
-    let agendados = 0;
-    let concluidos = 0;
+    let cortesHoje = 0
+    let agendados = 0
+    let concluidos = 0
 
     for (const item of agendamentosVisiveis) {
-      const status = item.status.toUpperCase();
+      const status = item.status.toUpperCase()
       if (normalizarData(item.data) === hojeISO && status !== "CANCELADO") {
-        cortesHoje += 1;
+        cortesHoje += 1
       }
-      if (status === "AGENDADO") agendados += 1;
-      if (status === "CONCLUIDO") concluidos += 1;
+      if (status === "AGENDADO") agendados += 1
+      if (status === "CONCLUIDO") concluidos += 1
     }
 
-    return { cortesHoje, agendados, concluidos };
-  }, [agendamentosVisiveis, hojeISO]);
+    return { cortesHoje, agendados, concluidos }
+  }, [agendamentosVisiveis, hojeISO])
 
   const resumoVendas = useMemo(() => {
-    let totalItens = 0;
-    let valorTotal = 0;
+    let totalItens = 0
+    let valorTotal = 0
     for (const item of itensVenda) {
-      const qtd = Number(item.quantidade || 0);
-      totalItens += qtd;
-      valorTotal += qtd * Number(item.preco || 0);
+      const qtd = Number(item.quantidade || 0)
+      totalItens += qtd
+      valorTotal += qtd * Number(item.preco || 0)
     }
-    return { totalItens, valorTotal };
-  }, [itensVenda]);
+    return { totalItens, valorTotal }
+  }, [itensVenda])
 
   const financeiro = useMemo(
     () => calcularResumoFinanceiro(agendamentosVisiveis, dataSelecionada),
     [agendamentosVisiveis, dataSelecionada]
-  );
+  )
 
   function handleCancelar(id: string) {
-    atualizarStatus({ id, status: "CANCELADO" });
+    atualizarStatus({ id, status: "CANCELADO" })
   }
 
   return (
@@ -140,5 +140,5 @@ export function PainelBarbeiro({ sessao }: PainelBarbeiroProps) {
         />
       )}
     </div>
-  );
+  )
 }

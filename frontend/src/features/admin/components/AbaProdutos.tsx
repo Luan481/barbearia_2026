@@ -1,83 +1,83 @@
-import { useState } from "react";
-import type { FormEvent } from "react";
-import { isAxiosError } from "axios";
-import { Package, Plus, X } from "lucide-react";
+import { useState } from "react"
+import type { FormEvent } from "react"
+import { isAxiosError } from "axios"
+import { Package, Plus, X } from "lucide-react"
 
-import { formatarMoeda } from "../../agendamentos/utils/formatadores";
+import { formatarMoeda } from "../../agendamentos/utils/formatadores"
 import {
   useAlternarStatusProduto,
   useAtualizarProduto,
   useCriarProduto,
   useExcluirProduto,
   useProdutosAdmin,
-} from "../hooks/use-admin";
-import type { ProdutoAdmin } from "../types/admin.types";
-import { BadgeStatusAtivo } from "./BadgeStatusAtivo";
-import { BotoesAcaoLinha } from "./BotoesAcaoLinha";
+} from "../hooks/use-admin"
+import type { ProdutoAdmin } from "../types/admin.types"
+import { BadgeStatusAtivo } from "./BadgeStatusAtivo"
+import { BotoesAcaoLinha } from "./BotoesAcaoLinha"
 
 export function AbaProdutos() {
-  const { data: produtos = [], isLoading } = useProdutosAdmin();
-  const { mutate: criar, isPending: criando } = useCriarProduto();
-  const { mutate: atualizar, isPending: atualizando } = useAtualizarProduto();
+  const { data: produtos = [], isLoading } = useProdutosAdmin()
+  const { mutate: criar, isPending: criando } = useCriarProduto()
+  const { mutate: atualizar, isPending: atualizando } = useAtualizarProduto()
   const { mutate: alternarStatus, isPending: alternando } =
-    useAlternarStatusProduto();
-  const { mutate: excluir, isPending: excluindo } = useExcluirProduto();
+    useAlternarStatusProduto()
+  const { mutate: excluir, isPending: excluindo } = useExcluirProduto()
 
-  const [mostrarFormulario, setMostrarFormulario] = useState(false);
-  const [editando, setEditando] = useState<ProdutoAdmin | null>(null);
-  const [nome, setNome] = useState("");
-  const [preco, setPreco] = useState("");
-  const [estoque, setEstoque] = useState("0");
-  const [erro, setErro] = useState<string | null>(null);
+  const [mostrarFormulario, setMostrarFormulario] = useState(false)
+  const [editando, setEditando] = useState<ProdutoAdmin | null>(null)
+  const [nome, setNome] = useState("")
+  const [preco, setPreco] = useState("")
+  const [estoque, setEstoque] = useState("0")
+  const [erro, setErro] = useState<string | null>(null)
 
   function abrirNovo() {
-    setEditando(null);
-    setNome("");
-    setPreco("");
-    setEstoque("10");
-    setErro(null);
-    setMostrarFormulario(true);
+    setEditando(null)
+    setNome("")
+    setPreco("")
+    setEstoque("10")
+    setErro(null)
+    setMostrarFormulario(true)
   }
 
   function abrirEdicao(produto: ProdutoAdmin) {
-    setEditando(produto);
-    setNome(produto.nome);
-    setPreco(String(produto.preco));
-    setEstoque(String(produto.estoque));
-    setErro(null);
-    setMostrarFormulario(true);
+    setEditando(produto)
+    setNome(produto.nome)
+    setPreco(String(produto.preco))
+    setEstoque(String(produto.estoque))
+    setErro(null)
+    setMostrarFormulario(true)
   }
 
   function fecharFormulario() {
-    setMostrarFormulario(false);
-    setEditando(null);
-    setErro(null);
+    setMostrarFormulario(false)
+    setEditando(null)
+    setErro(null)
   }
 
   function handleErro(err: unknown, padrao: string) {
     const msg = isAxiosError<{ error?: string }>(err)
       ? err.response?.data?.error ?? padrao
-      : padrao;
-    setErro(msg);
+      : padrao
+    setErro(msg)
   }
 
   function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    setErro(null);
+    event.preventDefault()
+    setErro(null)
 
-    const precoNum = Number(preco);
-    const estoqueNum = Number(estoque);
+    const precoNum = Number(preco)
+    const estoqueNum = Number(estoque)
 
     if (!nome.trim() || precoNum < 0 || estoqueNum < 0 || Number.isNaN(precoNum)) {
-      setErro("Preencha nome, preço e estoque válidos.");
-      return;
+      setErro("Preencha nome, preço e estoque válidos.")
+      return
     }
 
     const payload = {
       nome: nome.trim(),
       preco: precoNum,
       estoque: estoqueNum,
-    };
+    }
 
     if (editando) {
       atualizar(
@@ -86,24 +86,24 @@ export function AbaProdutos() {
           onSuccess: fecharFormulario,
           onError: (err) => handleErro(err, "Erro ao atualizar produto."),
         }
-      );
-      return;
+      )
+      return
     }
 
     criar(payload, {
       onSuccess: fecharFormulario,
       onError: (err) => handleErro(err, "Erro ao cadastrar produto."),
-    });
+    })
   }
 
   function handleExcluir(produto: ProdutoAdmin) {
-    setErro(null);
+    setErro(null)
     excluir(produto.id, {
       onError: (err) => handleErro(err, "Erro ao excluir produto."),
-    });
+    })
   }
 
-  const ocupado = criando || atualizando || alternando || excluindo;
+  const ocupado = criando || atualizando || alternando || excluindo
 
   return (
     <div className="bg-white rounded-3xl p-6 border border-[#ded8cf] shadow-xs flex flex-col gap-5">
@@ -250,5 +250,5 @@ export function AbaProdutos() {
         </div>
       )}
     </div>
-  );
+  )
 }

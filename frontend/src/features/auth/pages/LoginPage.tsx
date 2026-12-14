@@ -1,27 +1,27 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import type { FormEvent } from "react";
-import { Eye, EyeOff } from "lucide-react";
-import { isAxiosError } from "axios";
+import { useState } from "react"
+import { Link } from "react-router-dom"
+import type { FormEvent } from "react"
+import { Eye, EyeOff } from "lucide-react"
+import { isAxiosError } from "axios"
 
-import { LogoMarca } from "../../../components/LogoMarca";
-import { useLogin } from "../hooks/use-login";
+import { LogoMarca } from "../../../components/LogoMarca"
+import { useLogin } from "../hooks/use-login"
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [senha, setSenha] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("")
+  const [senha, setSenha] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
 
-  const { mutate: login, isPending, error } = useLogin();
+  const { mutate: login, isPending, error } = useLogin()
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    login({ email: email.trim(), senha });
+    event.preventDefault()
+    login({ email: email.trim(), senha })
   }
 
-  const errorMessage = isAxiosError<{ error?: string; message?: string }>(error)
+  const errorMessage = isAxiosError<{ error?: string, message?: string }>(error)
     ? error.response?.data?.error ?? error.response?.data?.message ?? "E-mail ou senha incorretos."
-    : error ? "E-mail ou senha incorretos." : null;
+    : error ? "E-mail ou senha incorretos." : null
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-4 py-8 bg-[#f5f2ec] text-[#302a25]">
@@ -110,5 +110,5 @@ export default function LoginPage() {
         </Link>
       </div>
     </div>
-  );
+  )
 }

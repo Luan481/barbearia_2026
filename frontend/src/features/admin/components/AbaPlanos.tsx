@@ -1,83 +1,83 @@
-import { useState } from "react";
-import type { FormEvent } from "react";
-import { isAxiosError } from "axios";
-import { Award, Plus, X } from "lucide-react";
+import { useState } from "react"
+import type { FormEvent } from "react"
+import { isAxiosError } from "axios"
+import { Award, Plus, X } from "lucide-react"
 
-import { formatarMoeda } from "../../agendamentos/utils/formatadores";
+import { formatarMoeda } from "../../agendamentos/utils/formatadores"
 import {
   useAlternarStatusPlano,
   useAtualizarPlano,
   useCriarPlano,
   useExcluirPlano,
   usePlanosAdmin,
-} from "../hooks/use-admin";
-import type { PlanoAdmin } from "../types/admin.types";
-import { BadgeStatusAtivo } from "./BadgeStatusAtivo";
-import { BotoesAcaoLinha } from "./BotoesAcaoLinha";
+} from "../hooks/use-admin"
+import type { PlanoAdmin } from "../types/admin.types"
+import { BadgeStatusAtivo } from "./BadgeStatusAtivo"
+import { BotoesAcaoLinha } from "./BotoesAcaoLinha"
 
 export function AbaPlanos() {
-  const { data: planos = [], isLoading } = usePlanosAdmin();
-  const { mutate: criar, isPending: criando } = useCriarPlano();
-  const { mutate: atualizar, isPending: atualizando } = useAtualizarPlano();
+  const { data: planos = [], isLoading } = usePlanosAdmin()
+  const { mutate: criar, isPending: criando } = useCriarPlano()
+  const { mutate: atualizar, isPending: atualizando } = useAtualizarPlano()
   const { mutate: alternarStatus, isPending: alternando } =
-    useAlternarStatusPlano();
-  const { mutate: excluir, isPending: excluindo } = useExcluirPlano();
+    useAlternarStatusPlano()
+  const { mutate: excluir, isPending: excluindo } = useExcluirPlano()
 
-  const [mostrarFormulario, setMostrarFormulario] = useState(false);
-  const [editando, setEditando] = useState<PlanoAdmin | null>(null);
-  const [nome, setNome] = useState("");
-  const [quantidadeCortes, setQuantidadeCortes] = useState("4");
-  const [preco, setPreco] = useState("");
-  const [erro, setErro] = useState<string | null>(null);
+  const [mostrarFormulario, setMostrarFormulario] = useState(false)
+  const [editando, setEditando] = useState<PlanoAdmin | null>(null)
+  const [nome, setNome] = useState("")
+  const [quantidadeCortes, setQuantidadeCortes] = useState("4")
+  const [preco, setPreco] = useState("")
+  const [erro, setErro] = useState<string | null>(null)
 
   function abrirNovo() {
-    setEditando(null);
-    setNome("");
-    setQuantidadeCortes("4");
-    setPreco("");
-    setErro(null);
-    setMostrarFormulario(true);
+    setEditando(null)
+    setNome("")
+    setQuantidadeCortes("4")
+    setPreco("")
+    setErro(null)
+    setMostrarFormulario(true)
   }
 
   function abrirEdicao(plano: PlanoAdmin) {
-    setEditando(plano);
-    setNome(plano.nome);
-    setQuantidadeCortes(String(plano.quantidade_cortes));
-    setPreco(String(plano.preco));
-    setErro(null);
-    setMostrarFormulario(true);
+    setEditando(plano)
+    setNome(plano.nome)
+    setQuantidadeCortes(String(plano.quantidade_cortes))
+    setPreco(String(plano.preco))
+    setErro(null)
+    setMostrarFormulario(true)
   }
 
   function fecharFormulario() {
-    setMostrarFormulario(false);
-    setEditando(null);
-    setErro(null);
+    setMostrarFormulario(false)
+    setEditando(null)
+    setErro(null)
   }
 
   function handleErro(err: unknown, padrao: string) {
     const msg = isAxiosError<{ error?: string }>(err)
       ? err.response?.data?.error ?? padrao
-      : padrao;
-    setErro(msg);
+      : padrao
+    setErro(msg)
   }
 
   function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    setErro(null);
+    event.preventDefault()
+    setErro(null)
 
-    const cortesNum = Number(quantidadeCortes);
-    const precoNum = Number(preco);
+    const cortesNum = Number(quantidadeCortes)
+    const precoNum = Number(preco)
 
     if (!nome.trim() || cortesNum <= 0 || precoNum < 0 || Number.isNaN(precoNum)) {
-      setErro("Preencha nome, quantidade de cortes e preço válidos.");
-      return;
+      setErro("Preencha nome, quantidade de cortes e preço válidos.")
+      return
     }
 
     const payload = {
       nome: nome.trim(),
       quantidade_cortes: cortesNum,
       preco: precoNum,
-    };
+    }
 
     if (editando) {
       atualizar(
@@ -86,24 +86,24 @@ export function AbaPlanos() {
           onSuccess: fecharFormulario,
           onError: (err) => handleErro(err, "Erro ao atualizar plano."),
         }
-      );
-      return;
+      )
+      return
     }
 
     criar(payload, {
       onSuccess: fecharFormulario,
       onError: (err) => handleErro(err, "Erro ao cadastrar plano."),
-    });
+    })
   }
 
   function handleExcluir(plano: PlanoAdmin) {
-    setErro(null);
+    setErro(null)
     excluir(plano.id, {
       onError: (err) => handleErro(err, "Erro ao excluir plano."),
-    });
+    })
   }
 
-  const ocupado = criando || atualizando || alternando || excluindo;
+  const ocupado = criando || atualizando || alternando || excluindo
 
   return (
     <div className="bg-white rounded-3xl p-6 border border-[#ded8cf] shadow-xs flex flex-col gap-5">
@@ -249,5 +249,5 @@ export function AbaPlanos() {
         </div>
       )}
     </div>
-  );
+  )
 }

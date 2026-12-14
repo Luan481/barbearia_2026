@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
-import { Award, Package, Scissors, Shield, Users } from "lucide-react";
+import { useMemo, useState } from "react"
+import { Award, Package, Scissors, Shield, Users } from "lucide-react"
 
-import type { Session } from "../../auth/types/auth.types";
+import type { Session } from "../../auth/types/auth.types"
 import {
   BannerBoasVindas,
   CalendarioAgendamentos,
@@ -9,54 +9,54 @@ import {
   FeedbackConsulta,
   useAgendamentos,
   useAtualizarStatusAgendamento,
-} from "../../agendamentos";
-import { obterHojeISO } from "../../agendamentos/utils/formatadores";
+} from "../../agendamentos"
+import { obterHojeISO } from "../../agendamentos/utils/formatadores"
 import {
   usePlanosAdmin,
   useProdutosAdmin,
   useServicosAdmin,
   useUsuariosAdmin,
-} from "../hooks/use-admin";
-import { AbaPlanos } from "./AbaPlanos";
-import { AbaProdutos } from "./AbaProdutos";
-import { AbaServicos } from "./AbaServicos";
-import { AbaUsuarios } from "./AbaUsuarios";
+} from "../hooks/use-admin"
+import { AbaPlanos } from "./AbaPlanos"
+import { AbaProdutos } from "./AbaProdutos"
+import { AbaServicos } from "./AbaServicos"
+import { AbaUsuarios } from "./AbaUsuarios"
 
-type AbaAtiva = "servicos" | "planos" | "produtos" | "usuarios" | "agenda";
+type AbaAtiva = "servicos" | "planos" | "produtos" | "usuarios" | "agenda"
 
-const ABAS: Array<{ chave: AbaAtiva; rotulo: string }> = [
+const ABAS: Array<{ chave: AbaAtiva, rotulo: string }> = [
   { chave: "servicos", rotulo: "Serviços" },
   { chave: "planos", rotulo: "Planos" },
   { chave: "produtos", rotulo: "Produtos" },
   { chave: "usuarios", rotulo: "Usuários & Barbeiros" },
   { chave: "agenda", rotulo: "Agenda Geral" },
-];
+]
 
 interface PainelAdmProps {
-  sessao: Session;
+  sessao: Session
 }
 
 export function PainelAdm({ sessao }: PainelAdmProps) {
-  const [abaAtiva, setAbaAtiva] = useState<AbaAtiva>("servicos");
-  const [dataSelecionada, setDataSelecionada] = useState(obterHojeISO);
+  const [abaAtiva, setAbaAtiva] = useState<AbaAtiva>("servicos")
+  const [dataSelecionada, setDataSelecionada] = useState(obterHojeISO)
 
-  const { data: servicos = [] } = useServicosAdmin();
-  const { data: planos = [] } = usePlanosAdmin();
-  const { data: produtos = [] } = useProdutosAdmin();
-  const { data: usuarios = [] } = useUsuariosAdmin();
+  const { data: servicos = [] } = useServicosAdmin()
+  const { data: planos = [] } = usePlanosAdmin()
+  const { data: produtos = [] } = useProdutosAdmin()
+  const { data: usuarios = [] } = useUsuariosAdmin()
   const {
     data: agendamentos = [],
     isLoading: carregandoAgenda,
     isError: erroAgenda,
-  } = useAgendamentos();
+  } = useAgendamentos()
   const { mutate: atualizarStatus, isPending: atualizandoAgenda } =
-    useAtualizarStatusAgendamento();
+    useAtualizarStatusAgendamento()
 
   const totalBarbeiros = useMemo(
     () =>
       usuarios.filter((u) => u.tipo.toUpperCase() === "BARBEIRO").length,
     [usuarios]
-  );
+  )
 
   return (
     <div className="flex flex-col gap-6">
@@ -98,7 +98,7 @@ export function PainelAdm({ sessao }: PainelAdmProps) {
 
       <div className="flex flex-wrap items-center gap-2">
         {ABAS.map((aba) => {
-          const ativa = abaAtiva === aba.chave;
+          const ativa = abaAtiva === aba.chave
           return (
             <button
               key={aba.chave}
@@ -112,7 +112,7 @@ export function PainelAdm({ sessao }: PainelAdmProps) {
             >
               {aba.rotulo}
             </button>
-          );
+          )
         })}
       </div>
 
@@ -141,5 +141,5 @@ export function PainelAdm({ sessao }: PainelAdmProps) {
           />
         ))}
     </div>
-  );
+  )
 }

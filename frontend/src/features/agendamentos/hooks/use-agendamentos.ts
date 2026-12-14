@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import {
   atualizarStatusAgendamento,
@@ -12,21 +12,21 @@ import {
   concluirAgendamento,
   criarAgendamento,
   criarClienteRapido,
-} from "../services/agendamentos.service";
+} from "../services/agendamentos.service"
 import type {
   ConcluirAgendamentoPayload,
   StatusAgendamento,
-} from "../types/agendamento.types";
+} from "../types/agendamento.types"
 
-export const CHAVE_AGENDAMENTOS = ["agendamentos"];
-const TEMPO_CACHE = 6 * 60 * 1000; // 6 minutos de cache
+export const CHAVE_AGENDAMENTOS = ["agendamentos"]
+const TEMPO_CACHE = 6 * 60 * 1000
 
 export function useAgendamentos() {
   return useQuery({
     queryKey: CHAVE_AGENDAMENTOS,
     queryFn: buscarAgendamentos,
     staleTime: TEMPO_CACHE,
-  });
+  })
 }
 
 export function useServicos() {
@@ -34,7 +34,7 @@ export function useServicos() {
     queryKey: ["servicos"],
     queryFn: buscarServicos,
     staleTime: TEMPO_CACHE,
-  });
+  })
 }
 
 export function useProdutos(habilitado = true) {
@@ -43,7 +43,7 @@ export function useProdutos(habilitado = true) {
     queryFn: buscarProdutos,
     enabled: habilitado,
     staleTime: TEMPO_CACHE,
-  });
+  })
 }
 
 export function useItensVenda(habilitado = true) {
@@ -52,7 +52,7 @@ export function useItensVenda(habilitado = true) {
     queryFn: buscarItensVenda,
     enabled: habilitado,
     staleTime: TEMPO_CACHE,
-  });
+  })
 }
 
 export function useBarbeiros() {
@@ -60,7 +60,7 @@ export function useBarbeiros() {
     queryKey: ["barbeiros"],
     queryFn: buscarBarbeiros,
     staleTime: TEMPO_CACHE,
-  });
+  })
 }
 
 export function useClientes(habilitado = true) {
@@ -69,18 +69,18 @@ export function useClientes(habilitado = true) {
     queryFn: buscarClientes,
     enabled: habilitado,
     staleTime: TEMPO_CACHE,
-  });
+  })
 }
 
 export function useCriarClienteRapido() {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: criarClienteRapido,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["clientes"] });
+      queryClient.invalidateQueries({ queryKey: ["clientes"] })
     },
-  });
+  })
 }
 
 export function useHorariosOcupados(barbeiroId: string, data: string) {
@@ -89,50 +89,50 @@ export function useHorariosOcupados(barbeiroId: string, data: string) {
     queryFn: () => buscarHorariosOcupados(barbeiroId, data),
     enabled: Boolean(barbeiroId && data),
     staleTime: TEMPO_CACHE,
-  });
+  })
 }
 
 export function useCriarAgendamento() {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: criarAgendamento,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CHAVE_AGENDAMENTOS });
-      queryClient.invalidateQueries({ queryKey: ["horarios-ocupados"] });
+      queryClient.invalidateQueries({ queryKey: CHAVE_AGENDAMENTOS })
+      queryClient.invalidateQueries({ queryKey: ["horarios-ocupados"] })
     },
-  });
+  })
 }
 
 export function useAtualizarStatusAgendamento() {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: StatusAgendamento }) =>
+    mutationFn: ({ id, status }: { id: string, status: StatusAgendamento }) =>
       atualizarStatusAgendamento(id, status),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CHAVE_AGENDAMENTOS });
-      queryClient.invalidateQueries({ queryKey: ["horarios-ocupados"] });
+      queryClient.invalidateQueries({ queryKey: CHAVE_AGENDAMENTOS })
+      queryClient.invalidateQueries({ queryKey: ["horarios-ocupados"] })
     },
-  });
+  })
 }
 
 export function useConcluirAgendamento() {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: ({
       id,
       payload,
     }: {
-      id: string;
-      payload: ConcluirAgendamentoPayload;
+      id: string
+      payload: ConcluirAgendamentoPayload
     }) => concluirAgendamento(id, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CHAVE_AGENDAMENTOS });
-      queryClient.invalidateQueries({ queryKey: ["horarios-ocupados"] });
-      queryClient.invalidateQueries({ queryKey: ["produtos"] });
-      queryClient.invalidateQueries({ queryKey: ["itens-venda"] });
+      queryClient.invalidateQueries({ queryKey: CHAVE_AGENDAMENTOS })
+      queryClient.invalidateQueries({ queryKey: ["horarios-ocupados"] })
+      queryClient.invalidateQueries({ queryKey: ["produtos"] })
+      queryClient.invalidateQueries({ queryKey: ["itens-venda"] })
     },
-  });
+  })
 }

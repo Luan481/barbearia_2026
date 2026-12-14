@@ -1,12 +1,12 @@
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react"
 
-import type { OpcaoProduto } from "../types/agendamento.types";
-import { formatarMoeda } from "../utils/formatadores";
+import type { OpcaoProduto } from "../types/agendamento.types"
+import { formatarMoeda } from "../utils/formatadores"
 
 interface LinhaQuantidadeProdutoProps {
-  produto: OpcaoProduto;
-  quantidade: number;
-  aoAlterarQuantidade: (delta: number) => void;
+  produto: OpcaoProduto
+  quantidade: number
+  aoAlterarQuantidade: (delta: number) => void
 }
 
 export function LinhaQuantidadeProduto({
@@ -14,7 +14,7 @@ export function LinhaQuantidadeProduto({
   quantidade,
   aoAlterarQuantidade,
 }: LinhaQuantidadeProdutoProps) {
-  const estoqueMaximo = Number(produto.estoque);
+  const estoqueMaximo = Number(produto.estoque)
 
   return (
     <div
@@ -57,5 +57,5 @@ export function LinhaQuantidadeProduto({
         </button>
       </div>
     </div>
-  );
+  )
 }

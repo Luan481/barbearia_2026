@@ -1,14 +1,14 @@
-import { LogOut } from "lucide-react";
-import { CabecalhoApp } from "../../../components/CabecalhoApp";
-import { useAuth } from "../../auth";
-import { PainelAdm } from "../../admin";
-import { PainelBarbeiro, PainelCliente } from "../../agendamentos";
+import { LogOut } from "lucide-react"
+import { CabecalhoApp } from "../../../components/CabecalhoApp"
+import { useAuth } from "../../auth"
+import { PainelAdm } from "../../admin"
+import { PainelBarbeiro, PainelCliente } from "../../agendamentos"
 
 export default function DashboardPage() {
-  const { session, signOut } = useAuth();
-  const tipoUsuario = session?.tipo?.toUpperCase();
-  const ehAdm = tipoUsuario === "ADM" || tipoUsuario === "ADMIN";
-  const ehBarbeiro = tipoUsuario === "BARBEIRO";
+  const { session, signOut } = useAuth()
+  const tipoUsuario = session?.tipo?.toUpperCase()
+  const ehAdm = tipoUsuario === "ADM" || tipoUsuario === "ADMIN"
+  const ehBarbeiro = tipoUsuario === "BARBEIRO"
 
   return (
     <div className="min-h-screen bg-[#f5f2ec] text-[#302a25] flex flex-col">
@@ -49,5 +49,5 @@ export default function DashboardPage() {
         © 2026 Forja Barbearia. Todos os direitos reservados.
       </footer>
     </div>
-  );
+  )
 }

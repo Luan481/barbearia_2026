@@ -1,22 +1,22 @@
-import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useMemo, useState } from "react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 
-import type { Agendamento } from "../types/agendamento.types";
+import type { Agendamento } from "../types/agendamento.types"
 import {
   DIAS_SEMANA,
   NOMES_MESES,
   normalizarHora,
   obterHojeISO,
   paraDataISO,
-} from "../utils/formatadores";
+} from "../utils/formatadores"
 
 interface GradeCalendarioProps {
-  titulo: string;
-  subtitulo: string;
-  dataSelecionada: string;
-  aoSelecionarData: (data: string) => void;
-  agendamentosPorData: Map<string, Agendamento[]>;
-  ehBarbeiro: boolean;
+  titulo: string
+  subtitulo: string
+  dataSelecionada: string
+  aoSelecionarData: (data: string) => void
+  agendamentosPorData: Map<string, Agendamento[]>
+  ehBarbeiro: boolean
 }
 
 export function GradeCalendario({
@@ -27,8 +27,8 @@ export function GradeCalendario({
   agendamentosPorData,
   ehBarbeiro,
 }: GradeCalendarioProps) {
-  const hojeISO = obterHojeISO();
-  const partesIniciais = dataSelecionada.split("-").map(Number);
+  const hojeISO = obterHojeISO()
+  const partesIniciais = dataSelecionada.split("-").map(Number)
   const [mesAtual, setMesAtual] = useState(
     () =>
       new Date(
@@ -36,40 +36,40 @@ export function GradeCalendario({
         (partesIniciais[1] || new Date().getMonth() + 1) - 1,
         1
       )
-  );
+  )
 
-  const ano = mesAtual.getFullYear();
-  const mes = mesAtual.getMonth();
+  const ano = mesAtual.getFullYear()
+  const mes = mesAtual.getMonth()
 
   const diasCalendario = useMemo(() => {
-    const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
-    const totalDias = new Date(ano, mes + 1, 0).getDate();
-    const celulas: Array<{ dia: number; iso: string } | null> = [];
+    const primeiroDiaSemana = new Date(ano, mes, 1).getDay()
+    const totalDias = new Date(ano, mes + 1, 0).getDate()
+    const celulas: Array<{ dia: number, iso: string } | null> = []
 
     for (let i = 0; i < primeiroDiaSemana; i += 1) {
-      celulas.push(null);
+      celulas.push(null)
     }
     for (let dia = 1; dia <= totalDias; dia += 1) {
       celulas.push({
         dia,
         iso: paraDataISO(new Date(ano, mes, dia)),
-      });
+      })
     }
-    return celulas;
-  }, [ano, mes]);
+    return celulas
+  }, [ano, mes])
 
   function irParaMesAnterior() {
-    setMesAtual(new Date(ano, mes - 1, 1));
+    setMesAtual(new Date(ano, mes - 1, 1))
   }
 
   function irParaProximoMes() {
-    setMesAtual(new Date(ano, mes + 1, 1));
+    setMesAtual(new Date(ano, mes + 1, 1))
   }
 
   function irParaHoje() {
-    const agora = new Date();
-    setMesAtual(new Date(agora.getFullYear(), agora.getMonth(), 1));
-    aoSelecionarData(paraDataISO(agora));
+    const agora = new Date()
+    setMesAtual(new Date(agora.getFullYear(), agora.getMonth(), 1))
+    aoSelecionarData(paraDataISO(agora))
   }
 
   return (
@@ -133,15 +133,15 @@ export function GradeCalendario({
       <div className="grid grid-cols-7 gap-1.5">
         {diasCalendario.map((celula, indice) => {
           if (!celula) {
-            return <div key={`vazio-${indice}`} className="h-16 sm:h-20" />;
+            return <div key={`vazio-${indice}`} className="h-16 sm:h-20" />
           }
 
-          const itensDia = agendamentosPorData.get(celula.iso) ?? [];
+          const itensDia = agendamentosPorData.get(celula.iso) ?? []
           const itensAtivos = itensDia.filter(
             (item) => item.status.toUpperCase() !== "CANCELADO"
-          );
-          const selecionado = celula.iso === dataSelecionada;
-          const ehHoje = celula.iso === hojeISO;
+          )
+          const selecionado = celula.iso === dataSelecionada
+          const ehHoje = celula.iso === hojeISO
 
           return (
             <button
@@ -193,9 +193,9 @@ export function GradeCalendario({
                 </div>
               )}
             </button>
-          );
+          )
         })}
       </div>
     </div>
-  );
+  )
 }

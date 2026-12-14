@@ -1,5 +1,5 @@
 interface BadgeStatusAtivoProps {
-  ativo: boolean;
+  ativo: boolean
 }
 
 export function BadgeStatusAtivo({ ativo }: BadgeStatusAtivoProps) {
@@ -13,5 +13,5 @@ export function BadgeStatusAtivo({ ativo }: BadgeStatusAtivoProps) {
     >
       {ativo ? "Ativo" : "Inativo"}
     </span>
-  );
+  )
 }

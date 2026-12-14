@@ -1,9 +1,9 @@
-import { formatarMoeda } from "../utils/formatadores";
+import { formatarMoeda } from "../utils/formatadores"
 
 interface BarraResumoAgendamentoProps {
-  precoTotal: number;
-  duracaoTotal: number;
-  enviando: boolean;
+  precoTotal: number
+  duracaoTotal: number
+  enviando: boolean
 }
 
 export function BarraResumoAgendamento({
@@ -35,5 +35,5 @@ export function BarraResumoAgendamento({
         {enviando ? "Agendando..." : "Confirmar Agendamento"}
       </button>
     </section>
-  );
+  )
 }

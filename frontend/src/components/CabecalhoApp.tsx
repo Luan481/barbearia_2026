@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
-import { LogoMarca } from "./LogoMarca";
+import type { ReactNode } from "react"
+import { LogoMarca } from "./LogoMarca"
 
 interface CabecalhoAppProps {
-  larguraMaxima?: string;
-  mostrarSubtituloLogo?: boolean;
-  conteudoDireita?: ReactNode;
+  larguraMaxima?: string
+  mostrarSubtituloLogo?: boolean
+  conteudoDireita?: ReactNode
 }
 
 export function CabecalhoApp({
@@ -21,5 +21,5 @@ export function CabecalhoApp({
         {conteudoDireita}
       </div>
     </header>
-  );
+  )
 }

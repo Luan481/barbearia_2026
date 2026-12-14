@@ -1,13 +1,13 @@
-import { Check, Scissors } from "lucide-react";
+import { Check, Scissors } from "lucide-react"
 
-import type { OpcaoServico } from "../types/agendamento.types";
-import { formatarMoeda } from "../utils/formatadores";
+import type { OpcaoServico } from "../types/agendamento.types"
+import { formatarMoeda } from "../utils/formatadores"
 
 interface SecaoSelecionarServicosProps {
-  servicos: OpcaoServico[];
-  carregando: boolean;
-  servicosSelecionadosIds: string[];
-  aoAlternarServico: (servicoId: string) => void;
+  servicos: OpcaoServico[]
+  carregando: boolean
+  servicosSelecionadosIds: string[]
+  aoAlternarServico: (servicoId: string) => void
 }
 
 export function SecaoSelecionarServicos({
@@ -32,7 +32,7 @@ export function SecaoSelecionarServicos({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {servicos.map((servico) => {
-            const selecionado = servicosSelecionadosIds.includes(servico.id);
+            const selecionado = servicosSelecionadosIds.includes(servico.id)
             return (
               <button
                 key={servico.id}
@@ -71,10 +71,10 @@ export function SecaoSelecionarServicos({
                   {selecionado && <Check size={13} />}
                 </div>
               </button>
-            );
+            )
           })}
         </div>
       )}
     </section>
-  );
+  )
 }
